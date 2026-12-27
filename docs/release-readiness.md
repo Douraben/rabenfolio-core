@@ -62,7 +62,8 @@ CI 中 [`.github/workflows/rust-ci.yml`](../.github/workflows/rust-ci.yml) 的 `
   - [x] 创建目标公开开源仓库 `Douraben/rabenfolio-core`；
   - [x] 配置专用 Ed25519 Deploy Key（`OPEN_CORE_MIRROR_SSH_KEY` Secret，仅限 `Douraben/rabenfolio-core` 单仓写入）；
   - [x] 将根 `Cargo.toml`、`server.json` 指向 `Douraben/rabenfolio-core` 并就绪 `.github/workflows/open-core-release.yml`；
-  - [ ] 首次手动发布 `0.1.0` 至 `crates.io` 后绑定 Trusted Publishing（owner `Douraben` / repo `rabenfolio-core` / workflow `open-core-release.yml` / environment `crates-io`），并创建 `Douraben/homebrew-tap`。
+  - [x] 创建公开 `Douraben/homebrew-tap`（预置 `Formula/raben.rb`）并新增 [`scripts/render_homebrew_formula.py`](../scripts/render_homebrew_formula.py)（待 `v0.1.0` Release `SHA256SUMS.txt` 回填真实摘要）；
+  - [ ] 首次手动发布 `0.1.0` 至 `crates.io` 后绑定 Trusted Publishing（owner `Douraben` / repo `rabenfolio-core` / workflow `open-core-release.yml` / environment `crates-io`）。
 
 ---
 

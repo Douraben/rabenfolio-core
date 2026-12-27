@@ -27,7 +27,7 @@ jobs:
       matrix:
         include:
           - label: macos-arm64
-            os: macos-14
+            os: macos-latest
             rust_target: aarch64-apple-darwin
             archive_ext: tar.gz
           - label: linux-x64
@@ -59,7 +59,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cargo build --release --locked -p raben-cli
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            RUSTFLAGS="-C force-unwind-tables=no -C link-arg=-Wl,--gc-sections" cargo build --release --locked -p raben-cli
+            strip --strip-all --remove-section=.comment target/release/raben
+          else
+            cargo build --release --locked -p raben-cli
+          fi
 
       - name: Verify MCP Registry manifest against compiled binary
         shell: bash
