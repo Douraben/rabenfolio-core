@@ -1,0 +1,191 @@
+name: open-core-release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      publish_crates:
+        description: "Publish workspace crates to crates.io via OIDC Trusted Publishing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_BUILD_JOBS: "2"
+
+jobs:
+  build-binaries:
+    name: Build raben (${{ matrix.label }})
+    if: github.repository == 'Douraben/rabenfolio-core'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: macos-arm64
+            os: macos-14
+            rust_target: aarch64-apple-darwin
+            archive_ext: tar.gz
+          - label: linux-x64
+            os: ubuntu-24.04
+            rust_target: x86_64-unknown-linux-gnu
+            archive_ext: tar.gz
+          - label: windows-x64
+            os: windows-2022
+            rust_target: x86_64-pc-windows-msvc
+            archive_ext: zip
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: "1.100.0"
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Build raben-cli release binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo build --release --locked -p raben-cli
+
+      - name: Verify MCP Registry manifest against compiled binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          EXE_EXT=""
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            EXE_EXT=".exe"
+          fi
+          python3 -B scripts/verify_mcp_registry.py --raben-bin "target/release/raben${EXE_EXT}"
+
+      - name: Package binary archive, SBOM, and checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]]; then
+            VERSION="$(python3 -B -c 'import re, pathlib; t=pathlib.Path("Cargo.toml").read_text("utf-8"); print(re.search(r"^version\s*=\s*\"([^\"]+)\"", t, re.M).group(1))')"
+          fi
+          EXE_EXT=""
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            EXE_EXT=".exe"
+          fi
+          STAGE="dist-stage"
+          OUT="dist-release"
+          rm -rf "$STAGE" "$OUT"
+          mkdir -p "$STAGE" "$OUT"
+          cp "target/release/raben${EXE_EXT}" "$STAGE/"
+          cp README.md LICENSE-MIT LICENSE-APACHE NOTICE "$STAGE/"
+          ARCHIVE="raben-${VERSION}-${{ matrix.rust_target }}.${{ matrix.archive_ext }}"
+          if [[ "${{ matrix.archive_ext }}" == "tar.gz" ]]; then
+            tar -C "$STAGE" -czf "$OUT/$ARCHIVE" .
+          else
+            (cd "$STAGE" && 7z a -tzip "../$OUT/$ARCHIVE" . >/dev/null)
+          fi
+          python3 -B scripts/generate_cyclonedx_sbom.py \
+            --scope open-core \
+            --version "$VERSION" \
+            --output "$OUT/sbom-${{ matrix.label }}.cdx.json"
+          python3 -B scripts/verify_release_artifacts.py \
+            --cli-bin "target/release/raben${EXE_EXT}" \
+            --sbom "$OUT/sbom-${{ matrix.label }}.cdx.json" \
+            --checksums-out "$OUT/SHA256SUMS-${{ matrix.label }}.txt"
+          python3 -B -c "
+          import hashlib, pathlib
+          p = pathlib.Path('$OUT/$ARCHIVE')
+          h = hashlib.sha256(p.read_bytes()).hexdigest()
+          with open('$OUT/SHA256SUMS-${{ matrix.label }}.txt', 'a', encoding='utf-8') as f:
+              f.write(f'{h}  $ARCHIVE\n')
+          "
+
+      - name: Attest build provenance (Sigstore)
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist-release/*
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: raben-${{ matrix.label }}
+          path: dist-release/*
+          if-no-files-found: error
+
+  publish-release:
+    name: Create GitHub Release
+    needs: build-binaries
+    if: github.repository == 'Douraben/rabenfolio-core' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Combine checksums and publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd release-assets
+          cat SHA256SUMS-*.txt | sort -u > SHA256SUMS.txt
+          rm -f SHA256SUMS-*.txt
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" ./* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" ./* --title "RabenFolio Core $GITHUB_REF_NAME" --generate-notes
+          fi
+
+  publish-crates:
+    name: Publish crates to crates.io (OIDC)
+    needs: build-binaries
+    if: github.repository == 'Douraben/rabenfolio-core' && (startsWith(github.ref, 'refs/tags/v') || inputs.publish_crates == true)
+    runs-on: ubuntu-latest
+    environment: crates-io
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: "1.100.0"
+
+      - name: Authenticate with crates.io (Trusted Publishing)
+        id: auth
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+
+      - name: Publish open-core crates in dependency order
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: |
+          set -euo pipefail
+          for crate in raben-core raben-ipc raben-mcp raben-cli; do
+            echo "Publishing $crate..."
+            if cargo publish -p "$crate" --locked 2>&1 | tee /tmp/publish.log; then
+              echo "Published $crate"
+              sleep 20
+            elif grep -q "already exists on crates.io" /tmp/publish.log; then
+              echo "Skipping $crate (version already published on crates.io)"
+            else
+              echo "ERROR: failed to publish $crate" >&2
+              exit 1
+            fi
+          done

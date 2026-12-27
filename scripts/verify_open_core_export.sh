@@ -65,6 +65,7 @@ cp -R "$ROOT/docs" "$TMP_EXPORT/docs"
 cp "$ROOT/.github/workflows/design-gates.yml" "$TMP_EXPORT/.github/workflows/"
 cp "$ROOT/.github/workflows/rust-ci.yml" "$TMP_EXPORT/.github/workflows/"
 cp "$ROOT/.github/workflows/open-core-mirror.yml" "$TMP_EXPORT/.github/workflows/"
+cp "$ROOT/.github/workflows/open-core-release.yml" "$TMP_EXPORT/.github/workflows/"
 rsync -a --exclude target --exclude node_modules --exclude dist --exclude gen --exclude sales_1m.csv --exclude '*.ttf' --exclude '*.otf' "$ROOT/spikes/" "$TMP_EXPORT/spikes/"
 
 if [[ -d "$TMP_EXPORT/apps/desktop" ]]; then

@@ -57,11 +57,12 @@ CI 中 [`.github/workflows/rust-ci.yml`](../.github/workflows/rust-ci.yml) 的 `
 ## 3. 开源镜像发布前检查单（Open-Core Mirror）
 
 - **白名单校验脚本**：[`scripts/verify_open_core_export.sh`](../scripts/verify_open_core_export.sh)（验证零 `apps/desktop` 残留、`cargo check --workspace --locked`、全部 4 个 crate 零 `assets/branding` 泄露、`wasm32` 编译、`server.json` 校验与三道文档门禁）。
-- **CI 工作流**：[`.github/workflows/open-core-mirror.yml`](../.github/workflows/open-core-mirror.yml) 在 `verify-export` 通过后，仅在 `Douraben/RabenFolio` 主仓通过 `sync-mirror` Job 单向推送白名单树至公开仓 `Douraben/rabenfolio-core`。
+- **CI 工作流**：[`.github/workflows/open-core-mirror.yml`](../.github/workflows/open-core-mirror.yml) 在 `verify-export` 通过后，仅在 `Douraben/RabenFolio` 主仓通过 `sync-mirror` Job 单向推送白名单树至公开仓 `Douraben/rabenfolio-core`；[`.github/workflows/open-core-release.yml`](../.github/workflows/open-core-release.yml) 仅在 `Douraben/rabenfolio-core` 响应 `v*` 标签或手动触发，构建三平台 `raben` 二进制、CycloneDX 1.5 SBOM、Sigstore 溯源证明，并经 OIDC `crates-io` 环境按序发布 4 个开源 crate。
 - **正式开启单向同步与开源发布的外部配置**：
   - [x] 创建目标公开开源仓库 `Douraben/rabenfolio-core`；
   - [x] 配置专用 Ed25519 Deploy Key（`OPEN_CORE_MIRROR_SSH_KEY` Secret，仅限 `Douraben/rabenfolio-core` 单仓写入）；
-  - [ ] 确认发布标签已使用 SSH / GPG / Sigstore 签名，且 `crates.io` Trusted Publishing（OIDC）与 Homebrew Tap 已就绪。
+  - [x] 将根 `Cargo.toml`、`server.json` 指向 `Douraben/rabenfolio-core` 并就绪 `.github/workflows/open-core-release.yml`；
+  - [ ] 首次手动发布 `0.1.0` 至 `crates.io` 后绑定 Trusted Publishing（owner `Douraben` / repo `rabenfolio-core` / workflow `open-core-release.yml` / environment `crates-io`），并创建 `Douraben/homebrew-tap`。
 
 ---
 
