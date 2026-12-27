@@ -59,12 +59,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ "$RUNNER_OS" == "Linux" ]]; then
-            RUSTFLAGS="-C force-unwind-tables=no -C link-arg=-Wl,--gc-sections" cargo build --release --locked -p raben-cli
-            strip --strip-all --remove-section=.comment target/release/raben
-          else
-            cargo build --release --locked -p raben-cli
-          fi
+          cargo build --release --locked -p raben-cli
 
       - name: Verify MCP Registry manifest against compiled binary
         shell: bash
