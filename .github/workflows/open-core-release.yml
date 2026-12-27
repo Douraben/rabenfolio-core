@@ -39,7 +39,7 @@ jobs:
             rust_target: x86_64-pc-windows-msvc
             archive_ext: zip
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     permissions:
       contents: read
       id-token: write
@@ -155,7 +155,7 @@ jobs:
   publish-crates:
     name: Publish crates to crates.io (OIDC)
     needs: build-binaries
-    if: github.repository == 'Douraben/rabenfolio-core' && (startsWith(github.ref, 'refs/tags/v') || inputs.publish_crates == true)
+    if: github.repository == 'Douraben/rabenfolio-core' && (inputs.publish_crates == true || (startsWith(github.ref, 'refs/tags/v') && vars.ENABLE_CRATES_IO_OIDC == 'true'))
     runs-on: ubuntu-latest
     environment: crates-io
     permissions:
