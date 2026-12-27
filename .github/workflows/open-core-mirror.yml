@@ -1,0 +1,85 @@
+name: open-core-mirror
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-export:
+    name: Verify open-core whitelist export & packaging
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: "1.100.0"
+          targets: wasm32-unknown-unknown
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Verify open-core export tree
+        run: bash scripts/verify_open_core_export.sh
+
+  sync-mirror:
+    name: Sync open-core mirror to Douraben/rabenfolio-core
+    needs: verify-export
+    if: github.repository == 'Douraben/RabenFolio' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    concurrency:
+      group: open-core-mirror-sync
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Stage whitelist export tree
+        run: bash scripts/verify_open_core_export.sh --stage-only --export-dir /tmp/rabenfolio-core-export
+
+      - name: Configure deploy key
+        env:
+          MIRROR_SSH_KEY: ${{ secrets.OPEN_CORE_MIRROR_SSH_KEY }}
+        run: |
+          if [[ -z "$MIRROR_SSH_KEY" ]]; then
+            echo "ERROR: OPEN_CORE_MIRROR_SSH_KEY secret is not configured" >&2
+            exit 1
+          fi
+          mkdir -p ~/.ssh
+          printf '%s\n' "$MIRROR_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519,rsa github.com >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Push mirrored tree to Douraben/rabenfolio-core
+        run: |
+          set -euo pipefail
+          MIRROR_URL="git@github.com:Douraben/rabenfolio-core.git"
+          rm -rf /tmp/mirror-repo
+          git clone "$MIRROR_URL" /tmp/mirror-repo
+          cd /tmp/mirror-repo
+          git config user.name "Raben"
+          git config user.email "153195738+Douraben@users.noreply.github.com"
+          if git rev-parse --verify HEAD >/dev/null 2>&1; then
+            git checkout -B main
+          else
+            git checkout -b main
+          fi
+          rsync -a --delete --exclude .git /tmp/rabenfolio-core-export/ /tmp/mirror-repo/
+          if [[ -d /tmp/mirror-repo/apps/desktop ]]; then
+            echo "ERROR: proprietary apps/desktop leaked into mirror repo!" >&2
+            exit 1
+          fi
+          git add -A
+          if [[ -n "$(git status --porcelain)" ]]; then
+            SHORT_SHA="${GITHUB_SHA:0:7}"
+            git commit -m "chore(mirror): sync open-core from RabenFolio@${SHORT_SHA}"
+            git push origin main
+          else
+            echo "Mirror repo already up to date."
+          fi
+          if [[ "${GITHUB_REF_TYPE:-}" == "tag" && "${GITHUB_REF_NAME:-}" == v* ]]; then
+            git tag -f "$GITHUB_REF_NAME"
+            git push origin "refs/tags/$GITHUB_REF_NAME"
+          fi

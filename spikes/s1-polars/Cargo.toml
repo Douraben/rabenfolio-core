@@ -1,0 +1,42 @@
+[workspace]
+
+[package]
+name = "s1-polars"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[features]
+default = ["use-mimalloc"]
+use-mimalloc = ["dep:mimalloc"]
+
+[dependencies]
+polars-core = { version = "0.55.2", default-features = false, features = [
+    "lazy", "rows", "strings", "temporal", "dtype-date", "dtype-datetime",
+    "round_series",
+] }
+polars-io = { version = "0.55.2", default-features = false, features = [
+    "csv", "lazy", "temporal", "dtype-date", "dtype-datetime",
+] }
+polars-lazy = { version = "0.55.2", default-features = false, features = [
+    "csv", "strings", "temporal", "dtype-date", "dtype-datetime",
+    "rank", "round_series", "abs", "is_in", "semi_anti_join",
+    "cross_join", "concat_str", "regex",
+] }
+polars-sql = { version = "0.55.2", default-features = false, features = [
+    "rank", "semi_anti_join",
+] }
+sqlparser = { version = "0.62", features = ["visitor"] }
+mimalloc = { version = "3.7.3", optional = true }
+csv = "1"
+regex = "1"
+sha2 = "0.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"

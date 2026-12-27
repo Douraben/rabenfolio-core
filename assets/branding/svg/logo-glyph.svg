@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="RabenFolio Obsidian Crystal Raven Glyph (Transparent Background)">
+  <defs>
+    <linearGradient id="rfGlyph-wingRear" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2D3240"/>
+      <stop offset="100%" stop-color="#191C25"/>
+    </linearGradient>
+    <linearGradient id="rfGlyph-wing1" x1="0" y1="0" x2="1" y2="0.85">
+      <stop offset="0%" stop-color="#3A4052"/>
+      <stop offset="55%" stop-color="#262A36"/>
+      <stop offset="100%" stop-color="#181B24"/>
+    </linearGradient>
+    <linearGradient id="rfGlyph-wing2" x1="0" y1="0" x2="1" y2="0.9">
+      <stop offset="0%" stop-color="#333849"/>
+      <stop offset="60%" stop-color="#212530"/>
+      <stop offset="100%" stop-color="#14171F"/>
+    </linearGradient>
+    <linearGradient id="rfGlyph-wing3" x1="0" y1="0.1" x2="1" y2="1">
+      <stop offset="0%" stop-color="#303647"/>
+      <stop offset="58%" stop-color="#1E222D"/>
+      <stop offset="100%" stop-color="#13161E"/>
+    </linearGradient>
+    <linearGradient id="rfGlyph-shieldLight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3A4052"/>
+      <stop offset="100%" stop-color="#1F232F"/>
+    </linearGradient>
+    <linearGradient id="rfGlyph-shieldDark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#222633"/>
+      <stop offset="100%" stop-color="#101218"/>
+    </linearGradient>
+    <linearGradient id="rfGlyph-headTop" x1="0" y1="0" x2="1" y2="0.7">
+      <stop offset="0%" stop-color="#41475B"/>
+      <stop offset="100%" stop-color="#262B38"/>
+    </linearGradient>
+    <linearGradient id="rfGlyph-beakGrad" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="#484F64"/>
+      <stop offset="100%" stop-color="#232734"/>
+    </linearGradient>
+    <linearGradient id="rfGlyph-tailLight" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2B3040"/>
+      <stop offset="100%" stop-color="#3D4457"/>
+    </linearGradient>
+    <linearGradient id="rfGlyph-tailDark" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#171A23"/>
+      <stop offset="100%" stop-color="#262B38"/>
+    </linearGradient>
+    <linearGradient id="rfGlyph-rimViolet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#A78BFA" stop-opacity="0"/>
+      <stop offset="45%" stop-color="#9B72FF"/>
+      <stop offset="100%" stop-color="#6B7AFF" stop-opacity="0.75"/>
+    </linearGradient>
+    <linearGradient id="rfGlyph-rimIndigo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8B6BFF" stop-opacity="0.05"/>
+      <stop offset="50%" stop-color="#6E78FF"/>
+      <stop offset="100%" stop-color="#56CCF2" stop-opacity="0.8"/>
+    </linearGradient>
+    <linearGradient id="rfGlyph-rimIce" x1="0" y1="0" x2="1" y2="0.8">
+      <stop offset="0%" stop-color="#56CCF2" stop-opacity="0.1"/>
+      <stop offset="58%" stop-color="#56CCF2"/>
+      <stop offset="100%" stop-color="#4F6BFF" stop-opacity="0.5"/>
+    </linearGradient>
+    <filter id="rfGlyph-creaseGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3.2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <g transform="translate(-8, 0)">
+    <!-- Two crisp tapered tail blades -->
+    <polygon points="240,294 262,318 192,388 152,388" fill="url(#rfGlyph-tailDark)"/>
+    <polygon points="234,284 248,302 152,404 108,404" fill="url(#rfGlyph-tailLight)"/>
+    <polyline points="234,284 108,404" fill="none" stroke="#535B73" stroke-width="1" stroke-opacity="0.5"/>
+
+    <!-- Rear crest wing sheet -->
+    <polygon points="178,108 286,184 274,218 196,174" fill="url(#rfGlyph-wingRear)" stroke="#3E4559" stroke-width="0.7" stroke-opacity="0.45"/>
+
+    <!-- Under-wing torso base -->
+    <polygon points="204,288 332,312 248,334" fill="#12141B"/>
+
+    <!-- Three tiered overlapping origami wing sheets (Doc / Sheet / Deck) -->
+    <polygon points="108,128 248,180 264,218 164,196" fill="url(#rfGlyph-wing1)" stroke="#495169" stroke-width="0.8" stroke-opacity="0.55"/>
+    <polygon points="102,178 244,214 260,254 156,238" fill="url(#rfGlyph-wing2)" stroke="#495169" stroke-width="0.8" stroke-opacity="0.55"/>
+    <polygon points="118,224 238,242 260,278 166,274" fill="url(#rfGlyph-wing3)" stroke="#495169" stroke-width="0.8" stroke-opacity="0.55"/>
+
+    <!-- Restrained luminous violet -> indigo -> ice-blue fold rim highlights -->
+    <g filter="url(#rfGlyph-creaseGlow)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="176,154 248,182 262,216" stroke="url(#rfGlyph-rimViolet)" stroke-width="2.4"/>
+      <polyline points="154,194 244,215 260,252" stroke="url(#rfGlyph-rimIndigo)" stroke-width="2.6"/>
+      <polyline points="168,236 238,244 258,274" stroke="url(#rfGlyph-rimIce)" stroke-width="2.5"/>
+    </g>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
+      <polyline points="196,162 248,182 262,216" stroke="#C4B5FD" stroke-width="1"/>
+      <polyline points="178,200 244,215 260,252" stroke="#93C5FD" stroke-width="1.1"/>
+      <polyline points="188,239 238,244 258,274" stroke="#A5F3FC" stroke-width="1"/>
+    </g>
+
+    <!-- Central upright obsidian shoulder shield & sculpted chest -->
+    <polygon points="244,186 286,216 266,294 246,274" fill="#171A23"/>
+    <polygon points="286,216 322,240 266,294" fill="url(#rfGlyph-shieldLight)"/>
+    <polygon points="266,294 322,240 332,312" fill="url(#rfGlyph-shieldDark)"/>
+    <polygon points="204,288 266,294 332,312" fill="#2A2F3D"/>
+    <polyline points="244,186 266,294 322,240" fill="none" stroke="#535B73" stroke-width="0.9" stroke-opacity="0.55"/>
+
+    <!-- Neck & sleek faceted raven head -->
+    <polygon points="286,216 322,188 332,238" fill="#1E222D"/>
+    <polygon points="322,188 368,186 350,214 332,238" fill="url(#rfGlyph-headTop)"/>
+    <polygon points="322,240 332,238 354,230 332,312" fill="#191C26"/>
+    <polygon points="332,238 354,230 374,212 350,214" fill="#262B38"/>
+
+    <!-- Sharp origami raven beak -->
+    <polygon points="368,186 426,204 366,208" fill="url(#rfGlyph-beakGrad)"/>
+    <polygon points="366,208 426,204 358,214" fill="#1B1E28"/>
+    <polyline points="368,186 426,204" fill="none" stroke="#7A84A3" stroke-width="0.9" stroke-opacity="0.65"/>
+  </g>
+</svg>

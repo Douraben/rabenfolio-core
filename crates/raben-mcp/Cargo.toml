@@ -1,0 +1,19 @@
+[package]
+name = "raben-mcp"
+description = "MCP server implementation for RabenFolio"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+exclude = ["../../assets/branding/**"]
+
+[dependencies]
+raben-core = { version = "0.1.0", path = "../raben-core" }
+raben-ipc = { version = "0.1.0", path = "../raben-ipc" }
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+rust_xlsxwriter.workspace = true

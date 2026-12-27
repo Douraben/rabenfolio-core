@@ -1,0 +1,120 @@
+name: rust-ci
+
+on:
+  pull_request:
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - "deny.toml"
+      - "crates/**"
+      - "scripts/verify_pdf_visual_regression.py"
+      - "scripts/visual-baselines/**"
+      - ".github/workflows/rust-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - "deny.toml"
+      - "crates/**"
+      - "scripts/verify_pdf_visual_regression.py"
+      - "scripts/visual-baselines/**"
+      - ".github/workflows/rust-ci.yml"
+  schedule:
+    - cron: "17 3 * * *"
+
+permissions:
+  contents: read
+
+env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: "0"
+
+jobs:
+  lint-and-test:
+    name: fmt, clippy (-D warnings) & test (Linux x64)
+    runs-on: ubuntu-latest
+    env:
+      CARGO_BUILD_JOBS: "2"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master (toolchain from rust-toolchain.toml)
+        with:
+          toolchain: "1.100.0"
+          components: rustfmt, clippy
+      - name: Check formatting
+        run: cargo fmt --check
+      - name: Run clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Run workspace tests
+        run: cargo test --workspace
+
+  cross-platform:
+    name: Cross-platform test matrix
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      CARGO_BUILD_JOBS: "2"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: "1.100.0"
+      - name: Run workspace tests
+        run: cargo test --workspace
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build raben CLI
+        run: cargo build -p raben-cli
+      - name: Verify cross-platform reproducible exports
+        run: python3 -B scripts/verify_cross_platform_export.py
+      - name: Verify PDF visual regression (<= 0.5% pixel diff)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils python3-pil
+          /usr/bin/python3 -B scripts/verify_pdf_visual_regression.py
+
+  msrv-and-locked:
+    name: MSRV 1.98.0 & --locked check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: "1.98.0"
+      - name: Verify MSRV locked workspace check
+        run: cargo check --workspace --locked
+
+  wasm32:
+    name: wasm32-unknown-unknown (doc_md, formula)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: "1.100.0"
+          targets: wasm32-unknown-unknown
+      - name: Build raben-core for wasm32
+        run: cargo build -p raben-core --target wasm32-unknown-unknown --no-default-features --features doc_md,formula
+
+  supply-chain:
+    name: cargo-deny & cargo-audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: "1.100.0"
+      - name: Install cargo-deny and cargo-audit
+        run: cargo install --locked cargo-deny cargo-audit
+      - name: Check licenses, bans, and sources
+        run: cargo deny check
+      - name: Audit advisories
+        run: cargo audit --db ~/.cargo/advisory-db-audit --ignore RUSTSEC-2026-0194 --ignore RUSTSEC-2026-0195

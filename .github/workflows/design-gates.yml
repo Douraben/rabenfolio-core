@@ -1,0 +1,47 @@
+name: design-gates
+
+on:
+  pull_request:
+    paths:
+      - "README.md"
+      - "AGENTS.md"
+      - "GEMINI.md"
+      - "NOTICE"
+      - "LICENSE*"
+      - "assets/branding/**"
+      - "assets/themes/**"
+      - "scripts/build_tokens.py"
+      - "scripts/check_contrast.py"
+      - "scripts/check_doc_links.py"
+      - "docs/**"
+      - ".github/workflows/design-gates.yml"
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  theme-tokens:
+    name: Theme tokens (SSOT + WCAG AA 64/theme + ARIA)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Generated files are up to date
+        run: python3 scripts/build_tokens.py --check
+      - name: WCAG 2.x AA contrast & prototype ARIA gate (ADR-0009)
+        run: python3 scripts/check_contrast.py
+
+  doc-links:
+    name: Relative links (Markdown + HTML) & Brand SVG namespace gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Check relative Markdown/HTML links & SVG ID isolation
+        run: python3 scripts/check_doc_links.py

@@ -1,0 +1,25 @@
+[package]
+name = "raben-cli"
+description = "Single-binary headless CLI for RabenFolio"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+exclude = ["../../assets/branding/**"]
+
+[[bin]]
+name = "raben"
+path = "src/main.rs"
+
+[dependencies]
+raben-core = { version = "0.1.0", path = "../raben-core" }
+raben-ipc = { version = "0.1.0", path = "../raben-ipc" }
+raben-mcp = { version = "0.1.0", path = "../raben-mcp" }
+serde.workspace = true
+serde_json.workspace = true
+clap = { version = "4", features = ["derive"] }
+
+[dev-dependencies]
+tempfile.workspace = true
+rust_xlsxwriter.workspace = true

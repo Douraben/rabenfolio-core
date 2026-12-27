@@ -1,0 +1,303 @@
+/*
+ * RabenFolio Official Theme Design Tokens v1.4.1
+ * GENERATED FILE — do not edit by hand. Source: assets/themes/tokens.json
+ * Regenerate: python3 scripts/build_tokens.py
+ * Shared by the Tauri v2 desktop workbench and compiled offline HTML decks.
+ * Default Dark: black-thangka | Default Light: lapis-sand
+ * Accessibility: every theme passes scripts/check_contrast.py (WCAG 2.x AA, ADR-0009).
+ */
+
+:root[data-theme="lapis-sand"],
+[data-rf-theme="lapis-sand"] {
+  --rf-topbar-bg: #00427C;
+  --rf-topbar-text: #FAF6F2;
+  --rf-bg-canvas: #FBF8F4;
+  --rf-bg-sidebar: #F3E7DC;
+  --rf-bg-elevated: #FFFFFF;
+  --rf-border-subtle: #E4CEBC;
+  --rf-border-control: #9F7F65;
+  --rf-text-primary: #162638;
+  --rf-text-secondary: #576371;
+  --rf-accent: #F08160;
+  --rf-accent-text: #B03511;
+  --rf-on-accent: #162638;
+  --rf-accent-soft: rgba(240, 129, 96, 0.14);
+  --rf-fmt-doc: #00427C;
+  --rf-fmt-sheet: #006DA1;
+  --rf-fmt-deck: #EA5123;
+  --rf-diff-add-bg: rgba(0, 109, 161, 0.13);
+  --rf-diff-add-fg: #005680;
+  --rf-diff-del-bg: rgba(240, 129, 96, 0.16);
+  --rf-diff-del-fg: #AF4426;
+  --rf-topbar-mcp-bg: rgba(128, 183, 222, 0.24);
+  --rf-topbar-mcp-fg: #EAF4FC;
+  --rf-chart-1: #00427C;
+  --rf-chart-2: #006DA1;
+  --rf-chart-3: #EA5528;
+  --rf-chart-4: #4796CF;
+  --rf-chart-5: #C0824E;
+  --rf-chart-6: #3D6E8F;
+  --rf-paper-bg: #FFFFFF;
+  --rf-paper-ink: #162638;
+  --rf-paper-muted: #5A6775;
+  --rf-paper-border: #E4CEBC;
+}
+
+:root[data-theme="plateau-sun"],
+[data-rf-theme="plateau-sun"] {
+  --rf-topbar-bg: #0068BA;
+  --rf-topbar-text: #FFFFFF;
+  --rf-bg-canvas: #F6FAFE;
+  --rf-bg-sidebar: #E8F1FA;
+  --rf-bg-elevated: #FFFFFF;
+  --rf-border-subtle: #CFDFEF;
+  --rf-border-control: #6E8DAD;
+  --rf-text-primary: #0F2238;
+  --rf-text-secondary: #4A6380;
+  --rf-accent: #F1BB3E;
+  --rf-accent-text: #85600A;
+  --rf-on-accent: #1C1608;
+  --rf-accent-soft: rgba(241, 187, 62, 0.18);
+  --rf-fmt-doc: #0068BA;
+  --rf-fmt-sheet: #0092CA;
+  --rf-fmt-deck: #B97E13;
+  --rf-diff-add-bg: rgba(0, 168, 233, 0.14);
+  --rf-diff-add-fg: #0068BA;
+  --rf-diff-del-bg: rgba(217, 83, 79, 0.12);
+  --rf-diff-del-fg: #B83232;
+  --rf-topbar-mcp-bg: rgba(0, 0, 0, 0.16);
+  --rf-topbar-mcp-fg: #FFFFFF;
+  --rf-chart-1: #0068BA;
+  --rf-chart-2: #0076DA;
+  --rf-chart-3: #BC870E;
+  --rf-chart-4: #1B9ACF;
+  --rf-chart-5: #2B8A7E;
+  --rf-chart-6: #D97236;
+  --rf-paper-bg: #FFFFFF;
+  --rf-paper-ink: #0F2238;
+  --rf-paper-muted: #4A6380;
+  --rf-paper-border: #CFDFEF;
+}
+
+:root[data-theme="pearl-mist"],
+[data-rf-theme="pearl-mist"] {
+  --rf-topbar-bg: #F1F0F8;
+  --rf-topbar-text: #1A2438;
+  --rf-bg-canvas: #FAF9FD;
+  --rf-bg-sidebar: #F1F0F8;
+  --rf-bg-elevated: #FFFFFF;
+  --rf-border-subtle: #DFDDEB;
+  --rf-border-control: #8C87A5;
+  --rf-text-primary: #1B2436;
+  --rf-text-secondary: #4F6795;
+  --rf-accent: #0068A7;
+  --rf-accent-text: #0068A7;
+  --rf-on-accent: #FFFFFF;
+  --rf-accent-soft: rgba(248, 181, 181, 0.25);
+  --rf-fmt-doc: #0068A7;
+  --rf-fmt-sheet: #3593BD;
+  --rf-fmt-deck: #D56971;
+  --rf-diff-add-bg: rgba(97, 176, 211, 0.16);
+  --rf-diff-add-fg: #0068A7;
+  --rf-diff-del-bg: rgba(248, 181, 181, 0.30);
+  --rf-diff-del-fg: #A63A43;
+  --rf-topbar-mcp-bg: rgba(97, 176, 211, 0.20);
+  --rf-topbar-mcp-fg: #0068A7;
+  --rf-chart-1: #0068A7;
+  --rf-chart-2: #379AC6;
+  --rf-chart-3: #5873A6;
+  --rf-chart-4: #F16161;
+  --rf-chart-5: #7869BF;
+  --rf-chart-6: #3B9C9C;
+  --rf-paper-bg: #FFFFFF;
+  --rf-paper-ink: #1B2436;
+  --rf-paper-muted: #526485;
+  --rf-paper-border: #DFDDEB;
+}
+
+:root[data-theme="azure-dusk"],
+[data-rf-theme="azure-dusk"] {
+  --rf-topbar-bg: #0B528D;
+  --rf-topbar-text: #F5F6FA;
+  --rf-bg-canvas: #F7F8FB;
+  --rf-bg-sidebar: #E8EAF2;
+  --rf-bg-elevated: #FFFFFF;
+  --rf-border-subtle: #CFD1DE;
+  --rf-border-control: #828599;
+  --rf-text-primary: #182436;
+  --rf-text-secondary: #52637C;
+  --rf-accent: #F18765;
+  --rf-accent-text: #B03710;
+  --rf-on-accent: #182436;
+  --rf-accent-soft: rgba(241, 135, 101, 0.15);
+  --rf-fmt-doc: #0B528D;
+  --rf-fmt-sheet: #478BC4;
+  --rf-fmt-deck: #EB5221;
+  --rf-diff-add-bg: rgba(124, 165, 232, 0.18);
+  --rf-diff-add-fg: #0B528D;
+  --rf-diff-del-bg: rgba(241, 135, 101, 0.18);
+  --rf-diff-del-fg: #AE4627;
+  --rf-topbar-mcp-bg: rgba(124, 165, 232, 0.25);
+  --rf-topbar-mcp-fg: #FFFFFF;
+  --rf-chart-1: #0B528D;
+  --rf-chart-2: #5795C9;
+  --rf-chart-3: #5D8FE2;
+  --rf-chart-4: #ED6539;
+  --rf-chart-5: #8B5BC7;
+  --rf-chart-6: #3A8D8D;
+  --rf-paper-bg: #FFFFFF;
+  --rf-paper-ink: #182436;
+  --rf-paper-muted: #53647D;
+  --rf-paper-border: #CFD1DE;
+}
+
+:root[data-theme="jade-tea"],
+[data-rf-theme="jade-tea"] {
+  --rf-topbar-bg: #007D7E;
+  --rf-topbar-text: #F3F9F1;
+  --rf-bg-canvas: #FAFDF9;
+  --rf-bg-sidebar: #F3F9F1;
+  --rf-bg-elevated: #FFFFFF;
+  --rf-border-subtle: #D5E5DC;
+  --rf-border-control: #779684;
+  --rf-text-primary: #14292B;
+  --rf-text-secondary: #4B6B6B;
+  --rf-accent: #008283;
+  --rf-accent-text: #007374;
+  --rf-on-accent: #FFFFFF;
+  --rf-accent-soft: rgba(0, 140, 141, 0.12);
+  --rf-fmt-doc: #015697;
+  --rf-fmt-sheet: #008C8D;
+  --rf-fmt-deck: #B05B24;
+  --rf-diff-add-bg: rgba(0, 140, 141, 0.14);
+  --rf-diff-add-fg: #006E6F;
+  --rf-diff-del-bg: rgba(176, 91, 36, 0.14);
+  --rf-diff-del-fg: #964718;
+  --rf-topbar-mcp-bg: rgba(0, 0, 0, 0.16);
+  --rf-topbar-mcp-fg: #FFFFFF;
+  --rf-chart-1: #006E6E;
+  --rf-chart-2: #44A099;
+  --rf-chart-3: #B05B24;
+  --rf-chart-4: #202F39;
+  --rf-chart-5: #BD892E;
+  --rf-chart-6: #015697;
+  --rf-paper-bg: #FFFFFF;
+  --rf-paper-ink: #14292B;
+  --rf-paper-muted: #4B6B6B;
+  --rf-paper-border: #D5E5DC;
+}
+
+:root[data-theme="crimson-ivory"],
+[data-rf-theme="crimson-ivory"] {
+  --rf-topbar-bg: #4A010A;
+  --rf-topbar-text: #FCEFE8;
+  --rf-bg-canvas: #FFFBF8;
+  --rf-bg-sidebar: #FCEFE8;
+  --rf-bg-elevated: #FFFFFF;
+  --rf-border-subtle: #EBD5CB;
+  --rf-border-control: #A98371;
+  --rf-text-primary: #261215;
+  --rf-text-secondary: #735357;
+  --rf-accent: #B05B24;
+  --rf-accent-text: #994F1F;
+  --rf-on-accent: #FFFFFF;
+  --rf-accent-soft: rgba(176, 91, 36, 0.12);
+  --rf-fmt-doc: #00427C;
+  --rf-fmt-sheet: #008C8D;
+  --rf-fmt-deck: #4A010A;
+  --rf-diff-add-bg: rgba(0, 140, 141, 0.13);
+  --rf-diff-add-fg: #006E6F;
+  --rf-diff-del-bg: rgba(74, 1, 10, 0.11);
+  --rf-diff-del-fg: #6E0A16;
+  --rf-topbar-mcp-bg: rgba(252, 239, 232, 0.18);
+  --rf-topbar-mcp-fg: #FCEFE8;
+  --rf-chart-1: #4A010A;
+  --rf-chart-2: #B05B24;
+  --rf-chart-3: #BD882D;
+  --rf-chart-4: #008C8D;
+  --rf-chart-5: #00427C;
+  --rf-chart-6: #8C5A5E;
+  --rf-paper-bg: #FFFFFF;
+  --rf-paper-ink: #261215;
+  --rf-paper-muted: #735357;
+  --rf-paper-border: #EBD5CB;
+}
+
+:root[data-theme="sage-oak"],
+[data-rf-theme="sage-oak"] {
+  --rf-topbar-bg: #202F39;
+  --rf-topbar-text: #F1F6EF;
+  --rf-bg-canvas: #FAFDF7;
+  --rf-bg-sidebar: #E6F0E0;
+  --rf-bg-elevated: #FFFFFF;
+  --rf-border-subtle: #C9DBC0;
+  --rf-border-control: #768E69;
+  --rf-text-primary: #1B282F;
+  --rf-text-secondary: #53666B;
+  --rf-accent: #5D7D2D;
+  --rf-accent-text: #4F6A26;
+  --rf-on-accent: #FFFFFF;
+  --rf-accent-soft: rgba(138, 176, 77, 0.18);
+  --rf-fmt-doc: #202F39;
+  --rf-fmt-sheet: #6D9335;
+  --rf-fmt-deck: #B05B24;
+  --rf-diff-add-bg: rgba(138, 176, 77, 0.18);
+  --rf-diff-add-fg: #4C6B1F;
+  --rf-diff-del-bg: rgba(176, 91, 36, 0.13);
+  --rf-diff-del-fg: #964718;
+  --rf-topbar-mcp-bg: rgba(218, 233, 210, 0.20);
+  --rf-topbar-mcp-fg: #DAE9D2;
+  --rf-chart-1: #202F39;
+  --rf-chart-2: #7B9D45;
+  --rf-chart-3: #008C8D;
+  --rf-chart-4: #B05B24;
+  --rf-chart-5: #BD882D;
+  --rf-chart-6: #5A97CA;
+  --rf-paper-bg: #FFFFFF;
+  --rf-paper-ink: #1B282F;
+  --rf-paper-muted: #53676C;
+  --rf-paper-border: #C9DBC0;
+}
+
+:root,
+:root[data-theme="black-thangka"],
+[data-rf-theme="black-thangka"] {
+  --rf-topbar-bg: #15161A;
+  --rf-topbar-text: #EDEBE6;
+  --rf-bg-canvas: #0F1012;
+  --rf-bg-sidebar: #15161A;
+  --rf-bg-elevated: #1C1E24;
+  --rf-border-subtle: #272A33;
+  --rf-border-control: #656975;
+  --rf-text-primary: #EDEBE6;
+  --rf-text-secondary: #A6A8B1;
+  --rf-accent: #D4A24C;
+  --rf-accent-text: #D4A24C;
+  --rf-on-accent: #12110E;
+  --rf-accent-soft: rgba(212, 162, 76, 0.14);
+  --rf-fmt-doc: #5B8DEF;
+  --rf-fmt-sheet: #38A89D;
+  --rf-fmt-deck: #E05A5A;
+  --rf-diff-add-bg: rgba(46, 160, 128, 0.16);
+  --rf-diff-add-fg: #4ADEA8;
+  --rf-diff-del-bg: rgba(224, 90, 90, 0.16);
+  --rf-diff-del-fg: #F27979;
+  --rf-topbar-mcp-bg: rgba(56, 168, 157, 0.16);
+  --rf-topbar-mcp-fg: #4ADEA8;
+  --rf-chart-1: #5B8DEF;
+  --rf-chart-2: #38A89D;
+  --rf-chart-3: #D4A24C;
+  --rf-chart-4: #E05A5A;
+  --rf-chart-5: #9B72CF;
+  --rf-chart-6: #C97A4A;
+  --rf-paper-bg: #FCFAF6;
+  --rf-paper-ink: #1A1D24;
+  --rf-paper-muted: #555D6E;
+  --rf-paper-border: #DDD6C9;
+}
+
+/* Deprecated aliases (remove in tokens v2.0) */
+:root {
+  --rf-mcp-bg: var(--rf-topbar-mcp-bg);
+  --rf-mcp-fg: var(--rf-topbar-mcp-fg);
+}

@@ -1,0 +1,43 @@
+# cargo-deny configuration for RabenFolio pure open-source workspace (Contract 04 §6)
+
+[advisories]
+version = 2
+db-path = "~/.cargo/advisory-db"
+yanked = "deny"
+ignore = [
+    # Transitive quick-xml 0.38.4 (typst 0.15.1 -> hayagriva 0.10.1 -> citationberg 0.7.0)
+    # and quick-xml 0.39.4 (polars-io 0.55.2 -> object_store 0.13.2). No newer upstream release
+    # exists yet; RabenFolio does not expose untrusted CSL/cloud-object XML parsing.
+    { id = "RUSTSEC-2026-0194", reason = "upstream quick-xml <0.41 in latest typst 0.15.1 / polars 0.55.2" },
+    { id = "RUSTSEC-2026-0195", reason = "upstream quick-xml <0.41 in latest typst 0.15.1 / polars 0.55.2" },
+]
+
+[licenses]
+version = 2
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+    "Unicode-DFS-2016",
+    "OFL-1.1",
+    "CC0-1.0",
+]
+confidence-threshold = 0.8
+unused-allowed-license = "allow"
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+highlight = "all"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

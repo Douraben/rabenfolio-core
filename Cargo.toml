@@ -1,0 +1,83 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+exclude = ["spikes/*", "apps/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98.0"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/Douraben/RabenFolio"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+thiserror = "2"
+comrak = { version = "1.4.0", default-features = false }
+unicode-normalization = "0.1.26"
+sha2 = "0.10"
+polars-core = { version = "0.55.2", default-features = false, features = [
+    "lazy",
+    "rows",
+    "strings",
+    "temporal",
+    "dtype-date",
+    "dtype-datetime",
+    "round_series",
+] }
+polars-io = { version = "0.55.2", default-features = false, features = [
+    "csv",
+    "lazy",
+    "temporal",
+    "dtype-date",
+    "dtype-datetime",
+] }
+polars-lazy = { version = "0.55.2", default-features = false, features = [
+    "csv",
+    "strings",
+    "temporal",
+    "dtype-date",
+    "dtype-datetime",
+    "rank",
+    "round_series",
+    "abs",
+    "is_in",
+    "semi_anti_join",
+    "cross_join",
+    "concat_str",
+    "regex",
+] }
+polars-sql = { version = "0.55.2", default-features = false, features = [
+    "rank",
+    "semi_anti_join",
+] }
+polars-ops = { version = "0.55.2", default-features = false, features = [
+    "round_series",
+] }
+sqlparser = { version = "0.62", features = ["visitor"] }
+csv = "1"
+encoding_rs = "0.8"
+regex = "1"
+calamine = "0.41"
+walkdir = "2"
+blake3 = "1"
+zstd = "0.13"
+tempfile = "3"
+criterion = "0.5"
+rust_xlsxwriter = "0.107"
+proptest = "1"
+typst = "0.15.1"
+typst-layout = "0.15.1"
+typst-pdf = "0.15.1"
+typst-assets = { version = "0.15.1", features = ["fonts"] }
+libc = "0.2"
+getrandom = "0.4"
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"

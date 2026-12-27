@@ -1,0 +1,14 @@
+{
+  "version": 0,
+  "source_path": "docs/report.md",
+  "comments": [
+    {
+      "id": "c1",
+      "anchor": {
+        "quote": "Q4 Executive Summary"
+      },
+      "body": "Verify YoY growth."
+    }
+  ],
+  "custom_ext": "preserve-me"
+}

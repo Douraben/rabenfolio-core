@@ -1,0 +1,42 @@
+RabenFolio — Licensing & Trademark Notice
+Copyright (c) 2026 Raben (Douraben).
+
+RabenFolio is developed in an Open-Core monorepo with clear path-level boundaries:
+
+1. Open-Source Components (`MIT OR Apache-2.0`)
+   - Root `Cargo.toml` / `Cargo.lock` and all crates under `crates/`
+     (`raben-core`, `raben-cli`, `raben-mcp`, `raben-ipc`)
+   - Official theme token source and generated theme files under `assets/themes/`
+   - Build, contrast, and link verification scripts under `scripts/`
+   - Open-source architecture specifications, engineering contracts, and ADRs under `docs/`
+   These components are dual-licensed, at your option, under either:
+     * MIT License (see `LICENSE-MIT`), or
+     * Apache License, Version 2.0 (see `LICENSE-APACHE`).
+
+2. Proprietary Desktop & Client Applications (All Rights Reserved)
+   - All source code, commercial themes, Brand Kit presets, and packaging
+     configurations under `apps/` (including `apps/desktop/`) are proprietary
+     software owned by Raben (Douraben). They are NOT licensed under MIT or
+     Apache-2.0, and are excluded from automated open-source repository mirrors.
+
+3. Brand Identity & Trademarks (All Rights Reserved — Read-Only Mirror Only)
+   - The product name "RabenFolio" (used uniformly across all languages) and all
+     official visual brand assets under `assets/branding/` (including the Obsidian
+     Crystal Origami Raven master renders, desktop icons, and vector SVGs) are
+     proprietary brand and trademark assets of Raben (Douraben).
+   - `assets/branding/` is included read-only in the official public GitHub source
+     mirror solely so official `README.md` and architecture documentation render
+     intact; it is excluded from `crates.io` packages (`Cargo.toml` `exclude`) and
+     is NOT licensed under `LICENSE-MIT` or `LICENSE-APACHE`.
+   - Neither `LICENSE-MIT` nor `LICENSE-APACHE` grants any right to use the
+     RabenFolio name, wordmarks, or logos to endorse, brand, or distribute
+     modified or commercial derivative products without prior written permission,
+     beyond reasonable factual attribution of upstream origin.
+
+4. Bundled Third-Party Open Fonts (SIL OFL-1.1)
+   - `crates/raben-core/assets/fonts/Jomolhari-Regular.ttf` (unmodified) is
+     distributed under the SIL Open Font License, Version 1.1 (`OFL-1.1`).
+   - Upstream source: `google/fonts@636da261d0d2ef4ef9344ba15754e914d634a863`
+     (`ofl/jomolhari/Jomolhari-Regular.ttf`),
+     SHA-256 `4507597ac6d8faad3908c06a4698167f8204a1101d38bf32b04582cc2d22e86c`.
+   - See `crates/raben-core/assets/fonts/OFL-1.1.txt` for the bundled license notice.

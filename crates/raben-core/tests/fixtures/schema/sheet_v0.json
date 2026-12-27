@@ -1,0 +1,11 @@
+{
+  "version": 0,
+  "source_path": "data/sales.csv",
+  "derived_columns": [
+    {
+      "name": "margin",
+      "expr_sql": "(revenue - cost) / revenue"
+    }
+  ],
+  "future_vendor_hint": { "kept": true }
+}

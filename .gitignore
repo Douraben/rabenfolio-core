@@ -1,0 +1,51 @@
+# Rust
+/target/
+**/*.rs.bk
+# NOTE: Cargo.lock is intentionally committed (binary crates; reproducible builds & supply-chain audit — see contract 04).
+
+# Python
+__pycache__/
+*.pyc
+
+# Node / Web / Tauri
+node_modules/
+dist/
+build/
+.vite/
+*.local
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# RabenFolio workspace local state (when dogfooding inside this repo)
+.raben/changesets/
+.raben/snapshots/
+.raben/recovery/
+.raben/locks/
+.raben/cache/
+
+# Phase 0 spike build outputs
+spikes/**/target/
+spikes/s2-grid/src-tauri/gen/
+/spikes/fixtures/sales_1m.csv
+/spikes/fixtures/fonts/*.ttf
+/spikes/fixtures/fonts/*.otf
+
+# Phase 2+ standalone desktop Tauri workspace outputs (Cargo.lock remains tracked)
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/
+apps/desktop/src-tauri/binaries/
+apps/desktop/test-results/
+apps/desktop/playwright-report/
+fuzz/target/
+fuzz/artifacts/

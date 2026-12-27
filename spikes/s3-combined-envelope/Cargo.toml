@@ -1,0 +1,54 @@
+[workspace]
+
+[package]
+name = "s3-combined-envelope"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[features]
+default = ["use-mimalloc"]
+use-mimalloc = ["dep:mimalloc"]
+
+[dependencies]
+# 1. Trimmed Polars + sqlparser (same minimal set verified in Spike S1)
+polars-core = { version = "0.55.2", default-features = false, features = [
+    "lazy", "rows", "strings", "temporal", "dtype-date", "dtype-datetime",
+    "round_series",
+] }
+polars-io = { version = "0.55.2", default-features = false, features = [
+    "csv", "lazy", "temporal", "dtype-date", "dtype-datetime",
+] }
+polars-lazy = { version = "0.55.2", default-features = false, features = [
+    "csv", "strings", "temporal", "dtype-date", "dtype-datetime",
+    "rank", "round_series", "abs", "is_in", "semi_anti_join",
+    "cross_join", "concat_str", "regex",
+] }
+polars-sql = { version = "0.55.2", default-features = false, features = [
+    "rank", "semi_anti_join",
+] }
+sqlparser = { version = "0.62", features = ["visitor"] }
+
+# 2. Embedded Typst PDF engine
+typst = "0.15.1"
+typst-layout = "0.15.1"
+typst-pdf = "0.15.1"
+typst-assets = { version = "0.15.1", features = ["fonts"] }
+
+# 3. ICU4X Tibetan (`bo`) root-letter collation
+icu_collator = "2.4.1"
+icu_locale_core = "2.4.0"
+
+# 4. Linux musl allocator
+mimalloc = { version = "3.7.3", optional = true }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"
+
+[profile.size-opt]
+inherits = "release"
+opt-level = "z"

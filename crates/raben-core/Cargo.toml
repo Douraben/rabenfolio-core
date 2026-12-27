@@ -1,0 +1,81 @@
+[package]
+name = "raben-core"
+description = "Headless local-first office engine for RabenFolio (Doc .md, Sheet .csv, Deck .html)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+exclude = ["../../assets/branding/**"]
+
+[features]
+default = ["full"]
+doc_md = ["dep:comrak", "dep:unicode-normalization", "dep:sha2"]
+formula = []
+deck_html = ["dep:regex"]
+csv_sniffer = ["dep:encoding_rs", "dep:regex"]
+embedded_tibetan_font = []
+full = [
+    "doc_md",
+    "formula",
+    "deck_html",
+    "csv_sniffer",
+    "embedded_tibetan_font",
+    "dep:toml",
+    "dep:polars-core",
+    "dep:polars-io",
+    "dep:polars-lazy",
+    "dep:polars-sql",
+    "dep:polars-ops",
+    "dep:sqlparser",
+    "dep:csv",
+    "dep:encoding_rs",
+    "dep:regex",
+    "dep:calamine",
+    "dep:rust_xlsxwriter",
+    "dep:walkdir",
+    "dep:blake3",
+    "dep:zstd",
+    "dep:getrandom",
+    "dep:typst",
+    "dep:typst-layout",
+    "dep:typst-pdf",
+    "dep:typst-assets",
+]
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+comrak = { workspace = true, optional = true }
+unicode-normalization = { workspace = true, optional = true }
+sha2 = { workspace = true, optional = true }
+toml = { workspace = true, optional = true }
+polars-core = { workspace = true, optional = true }
+polars-io = { workspace = true, optional = true }
+polars-lazy = { workspace = true, optional = true }
+polars-sql = { workspace = true, optional = true }
+polars-ops = { workspace = true, optional = true }
+sqlparser = { workspace = true, optional = true }
+csv = { workspace = true, optional = true }
+encoding_rs = { workspace = true, optional = true }
+regex = { workspace = true, optional = true }
+calamine = { workspace = true, optional = true }
+rust_xlsxwriter = { workspace = true, optional = true }
+walkdir = { workspace = true, optional = true }
+blake3 = { workspace = true, optional = true }
+zstd = { workspace = true, optional = true }
+getrandom = { workspace = true, optional = true }
+typst = { workspace = true, optional = true }
+typst-layout = { workspace = true, optional = true }
+typst-pdf = { workspace = true, optional = true }
+typst-assets = { workspace = true, optional = true }
+
+[dev-dependencies]
+tempfile.workspace = true
+criterion.workspace = true
+proptest.workspace = true
+
+[[bench]]
+name = "csv_profile"
+harness = false
