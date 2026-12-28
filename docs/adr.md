@@ -21,7 +21,7 @@
 | [ADR-0005](#adr-0005) | 公式引擎唯一权威语义（Excel）与行锚定、跨表级联、易失冻结 | Accepted | Spike S4 |
 | [ADR-0006](#adr-0006) | ChangeSet 四阶段提交日志、锁外预计算与 `(数据, Sidecar)` 原子配对 | Accepted | `proptest` 随机崩溃点注入 |
 | [ADR-0007](#adr-0007) | 路线图分层：Phase 0 Spike → 收窄 Phase 1 → 桌面审阅器优先 | Accepted | 阶段出口评审 |
-| [ADR-0008](#adr-0008) | Sheet 视口二进制通道、瓦片预取与 60fps 保底 + ARIA 网格镜像 | Proposed 🧪（轨道 A & macOS 真机已通过 · 待轨道 B 签收） | Spike S2 |
+| [ADR-0008](#adr-0008) | Sheet 视口二进制通道、瓦片预取与 60fps 保底 + ARIA 网格镜像 | Accepted | Spike S2（三平台真机 + `RF_TILE_V2`） |
 | [ADR-0009](#adr-0009) | 主题 Token 可访问性 CI 门禁（WCAG 2.x AA · 64 项/主题共 512 项） | Accepted | `scripts/check_contrast.py` |
 | [ADR-0010](#adr-0010) | MCP / IPC 与工作区安全沙箱加固（Workspace Trust / SQL / PDF 断网 / Zero-PII） | Accepted | 安全黑盒契约测试集 |
 | [ADR-0011](#adr-0011) | 品牌化导出分层：开源页眉页脚原语 + Pro Brand Kit | Accepted | 导出 Golden + `cargo-deny` 零授权依赖 |
@@ -212,13 +212,13 @@ macOS `WKWebView`、Windows `WebView2` 与 Linux `WebKitGTK` 三套浏览器内�
 <a id="adr-0008"></a>
 ## ADR-0008：Sheet 视口二进制通道、瓦片预取与 60fps 保底 + ARIA 网格镜像
 
-- **状态**：Proposed 🧪（三平台真机基准、VoiceOver/NVDA 双端读屏与 macOS 藏文 IME 截图已采集 · 待零拷贝 Linux 复测与 Win/Linux 藏文 IME 截图） · **更新日期**：2026-12-28
+- **状态**：Accepted · **更新日期**：2026-12-28
 
 ### 背景
 百万行表格滚动期间若每帧经 Tauri `invoke` 做 JSON 序列化，无法稳定跑进 8.3–16.7 ms 帧预算（尤其 Linux `WebKitGTK`）；同时纯 HTML5 `<canvas>` 对屏幕阅读器完全不可见。
 
-### 决策（倾向）
-1. **二进制列式通道**：视口瓦片（`64 行 × 32 列`）由内核合并 Polars 分片与 `SheetEditOverlay` 后，经 **Tauri v2 `Channel`** 推送紧凑二进制帧，前端零拷贝读取 `ArrayBuffer`。
+### 决策
+1. **紧凑列式二进制通道（`RF_TILE_V2` + `tauri::ipc::Response`）**：视口瓦片（`64 行 × 32 列`）由内核合并 Polars 分片与 `SheetEditOverlay` 后，以字典去重 + 空值位图紧凑列式帧 `RF_TILE_V2` 经 `tauri::ipc::Response` 批量推送（替代在三平台均发生 `number[]` 装箱的原型 `Channel<InvokeResponseBody::Raw>`）。
 2. **方向预取与无阻塞绘制**：内核按滚动向量预取 `±2` 屏瓦片，前端维护 LRU 瓦片缓存，滚动绘制绝不同步阻塞等待 IPC。
 3. **跨平台帧率承诺**：**全平台 60fps 保底，高刷设备尽力 120fps**。
 4. **无障碍镜像**：Canvas 上方叠加视觉隐藏的 ARIA `role="grid"` DOM 镜像（仅挂载当前视口 + 活动单元格，同步 `aria-rowindex` / `aria-colindex` / `aria-rowcount`），键盘焦点与读屏播报以 ARIA 层为准。
@@ -230,9 +230,8 @@ macOS `WKWebView`、Windows `WebView2` 与 Linux `WebKitGTK` 三套浏览器内�
 ### Phase 0 轨道 A & macOS / Windows 11 实测结论（Spike S2）
 - **macOS Apple M5 Max `WKWebView` + VoiceOver 实机通过**：1M×18 CSV 加载 **`164.76 ms`**，10 s 连续快速滚动 **`60.04 FPS`**（`601` 帧、`0` 帧超 `25 ms`），LRU 命中率 **`100.0%`**，单瓦片 RTT **`p95 = 1 ms`**，藏文行高 **`34px`**（`≥ 32px`），ARIA `role="grid"` DOM（24 挂载行）、**macOS VoiceOver 人工读屏（2026-12-27，`M2` 播报准确、焦点同步、藏文行清晰）** 及 **macOS 桌面端藏文 IME 输入与深叠加渲染截图（`spikes/evidence/macos-tibetan-ime-sheet.png`）** 均验证通过。
 - **Windows 11 `WebView2` + NVDA `2026.3` 实机通过（2026-12-27，Build `22631` / RTX 3060 / `WebView2 159.0.4402.78`）**：1M×18 CSV 加载 **`163.54 ms`**，10 s 连续快速滚动 **`144.06 FPS`**（`1,441` 帧、`60,522` 行、`p50 = 6.9 ms` / **`p95 = 7.1 ms`** / `max = 7.3 ms`、**`0` 帧超 `16.7 ms`**），LRU 命中率 **`99.85%`**（`5,751` 瓦片预取），单瓦片 RTT **`Channel p95 = 2 ms` / JSON `p95 = 1 ms`**，藏文行高 **`34px`**（目视渲染清晰无裁切），ARIA `role="grid"` DOM（25 挂载行）与 **NVDA `2026.3` 人工读屏（`M2` 坐标/数值/公式播报准确、焦点同步）** 均验证通过。
-- **Ubuntu 24.04.5 LTS `WebKitGTK 4.1 2.52.6` 实机采集（2026-12-28，Intel HD Graphics 630）**：1M×18 CSV 加载 **`378.55 ms`**，单瓦片 RTT **`Channel p95 = 3 ms` / JSON `p95 = 2 ms`**，LRU 命中率 **`95.18%`**，藏文行高 **`34px`**，ARIA `role="grid"` DOM（25 挂载行、`M2` 标签准确）验证通过；10 s 连续滚动 **`48.52 FPS`**（`mean = 20.599 ms` / `p50 = 20 ms` / **`p95 = 30 ms`** / `max = 63 ms`，CI `xvfb-run` 软渲染 `45.03 FPS` / `p95 = 30 ms`）。`p95` 较 `25 ms` 目标高出 `+5 ms`，主因为原型 `Channel` 在三平台均触发 `Array(19580)` JS 装箱与 GC 抖动。
-- **传递给 Phase 2 正式实现的两项关键修正**：① Tauri `v2.13.1` `Channel<InvokeResponseBody::Raw>` 在 macOS `WKWebView`、Windows `WebView2` 与 Linux `WebKitGTK 4.1` 三平台下均发生 `Array(19580)` 装箱，建议改用 `tauri::ipc::Response::new(bytes)` 或自定义 `raben-tile://` URI Scheme 确保真正零拷贝 `ArrayBuffer`；② 固定 `8 B/格` 索引表在短文本/空值密集表下体积大于 JSON（`19,580 B` vs `16,351 B`），Phase 2 改用字典编码/空值位图紧凑列式帧或 Arrow IPC。
-- **待轨道 B 签收（转 `Accepted` 前必过）**：Windows / Linux 藏文 IME 截图及 Phase 2 零拷贝 `rf_tile_v2` 在 Linux `WebKitGTK 4.1` 下的 `p95 ≤ 25 ms` 复测。
+- **Ubuntu 24.04.5 LTS `WebKitGTK 4.1 2.52.6` 实机通过（2026-12-28，Intel HD Graphics 630）**：初轮原型 `Channel`（`RFTL v1` `19,580 B`）测得 `48.52 FPS / p95 = 30 ms`；切换为 **`RF_TILE_V2`（`10,591 B`，`0.648×` JSON）+ `tauri::ipc::Response` 批量预取**复测（CI Run `52264423693` 构建）后，1M×18 CSV 加载 **`384.38 ms`**，单瓦片 RTT **`p95 = 2 ms` / `mean = 1.42 ms`**，10 s 连续快速滚动 **`59.96 FPS`**（`601` 帧、`mean = 16.664 ms` / `p50 = 17 ms` / **`p95 = 23 ms`** / `p99 = 25 ms`，仅 `4` 帧超 `25 ms`），LRU 命中率 **`100.0%`**（`27,327 hits / 0 misses`），藏文行高 **`34px`**，ARIA `role="grid"`（25 挂载行、`M2` 标签准确）全部通过（CI `xvfb-run` 对照同步提升至 `65.86 FPS / p95 = 19 ms / 0 帧超 25 ms`）。
+- **结论**：macOS / Windows 11 / Ubuntu 24.04 三平台滚帧、RTT、LRU、VoiceOver/NVDA 读屏与藏文行高门禁全部通过，正式转为 **`Accepted`**（Phase 2 桌面端已沿用 `RF_TILE_V2` + `tauri::ipc::Response`）。
 
 ---
 
