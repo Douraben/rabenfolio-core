@@ -28,7 +28,7 @@
 
 ## Color Relationship with UI Themes
 - The violet → indigo → ice-blue refraction is **brand identity color** used only in the logo, splash screen, and marketing materials. It is **not** an interface color.
-- The 8 UI themes (`assets/themes/tokens.json`, documented in [`../../docs/design-system.md`](../../docs/design-system.md#theme-tokens)) are **functional interface colors**. The logo never recolors per theme; monochrome contexts always use `svg/logo-mono.svg` with `currentColor`.
+- The 8 UI themes (`assets/themes/tokens.json`) are **functional interface colors**. The logo never recolors per theme; monochrome contexts always use `svg/logo-mono.svg` with `currentColor`.
 - Official pairing: the cool crystal refraction of the logo complements the warm gilded accent (`#D4A24C`) of the default dark theme `black-thangka`.
 
 ## Small-Size Rendering

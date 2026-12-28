@@ -54,7 +54,7 @@
 | **安全测试** | 专用用例集 | SQL 表函数逃逸、`../` / 符号链接逃逸 / 受保护控制路径写入拦截（`.git/**`、`.raben/**`、`.mcp.json`）、未信任外部 `[mounts]` 拦截、HTTP Origin/Host 伪造、IPC 令牌文件权限、零宽字符高亮（ADR-0010） |
 | **模糊测试** | `cargo-fuzz` | CSV 嗅探器、A1 公式解析器、HTML Patch 选择器、Markdown 章节定位 |
 | **桌面 E2E** | WebDriver（`tauri-driver`）+ Playwright 组件测试 | Start Center → 打开工作区 → 审阅 ChangeSet → Accept → 回滚 |
-| **无障碍** | `axe-core` 自动检查 + VoiceOver / NVDA 手工清单 | [设计系统规范 §4](../design-system.md#accessibility-invariants) |
+| **无障碍** | `axe-core` 自动检查 + VoiceOver / NVDA 手工清单 | 内部设计系统规范 §4 |
 | **性能基准** | `criterion` + CI 趋势记录（回退超过 10% 即告警） | 1M 行 profile、视口 tile、公式重算、20 页 PDF |
 
 ## 4. 数据格式与 Schema 演进

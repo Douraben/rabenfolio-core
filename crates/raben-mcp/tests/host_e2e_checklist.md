@@ -15,7 +15,7 @@
   "description": "Local-first AI-native office workbench MCP engine (Doc .md, Sheet .csv, Deck .html)",
   "version": "0.1.0",
   "repository": {
-    "url": "https://github.com/Douraben/RabenFolio",
+    "url": "https://github.com/Douraben/rabenfolio-core",
     "source": "github"
   },
   "protocols": ["2025-06-18", "2025-03-26"],

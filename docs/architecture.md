@@ -2,12 +2,12 @@
 
 - **产品名称**：**RabenFolio**（全球全语种统一名称，不分语种另设译名）
 - **引擎 / CLI 名称**：`raben`（`raben-core` / `raben-cli` / `raben-mcp`）
-- **版本与日期**：**v1.0 · 2026-12-25**（正式封版设计基线 · 整合版：本文只描述当前设计，历次修订差异见 [CHANGELOG](./CHANGELOG.md)）
+- **版本与日期**：**v1.0 · 2026-12-25**（正式封版设计基线 · 整合版：本文只描述当前设计）
 - **设计决策**：关键技术决策以 [ADR](./adr.md) 管理；标 🧪 的条款为 Proposed，待 [Phase 0 Spike](#phase-0-spike) 量化验证后转为 Accepted
 - **文档状态**：Accepted（标 🧪 的条款为 Proposed）
 - **产品定位**：AI Agent 时代的本地文档/数据审阅与交付工作台 + 开源 Office MCP 引擎
 - **商业路线**：全球化独立产品（Open-Core 开源内核获客 + 桌面端 Pro 买断/订阅 + Publish 云发布与商业授权）
-- **交互式全景架构图（v1.0）**：[architecture-diagram.html](./prototypes/architecture-diagram.html)
+- **主题 Token SSOT**：[`assets/themes/tokens.json`](../assets/themes/tokens.json)
 - **架构决策记录**：[ADR 索引](./adr.md) · **Phase 0 Spike 计划**：[spike plan](#phase-0-spike)
 - **工程契约子规范索引**：
   - [契约 01：文件存储、多语言 CSV、多 Sheet `.xlsx` 与公式引擎规范](./contracts/01-storage-and-formula-contract.md)
@@ -477,7 +477,7 @@ raben snapshot list [path] | restore <snapshot_id> [--cascade-recalc]
 ```
 
 ### 9.2 视觉设计 Token（8 套官方主题 · Token v1.4.1，CI 门禁校验）
-完整色值、语义变量与 6 色图表序列定义于 [`docs/design-system.md`（§2 主题 Token）](./design-system.md#theme-tokens)、[`assets/themes/tokens.json`](../assets/themes/tokens.json)（唯一数据源）与生成物 [`assets/themes/tokens.css`](../assets/themes/tokens.css)：
+完整色值、语义变量与 6 色图表序列定义于 [`assets/themes/tokens.json`](../assets/themes/tokens.json)（唯一数据源）与生成物 [`assets/themes/tokens.css`](../assets/themes/tokens.css)：
 
 - **默认暗色**：`black-thangka`（**☾ 曜石唐卡** · 曜石黑 `#0F1012` + 藏式鎏金 `#D4A24C` + 青金/绿松石/朱砂三色格式标）
 - **默认浅色**：`lapis-sand`（**藏蓝暖沙** · 深藏蓝 `#00427C` + 暖沙米 `#F3E7DC`/`#FBF8F4` + 珊瑚橘 `#F08160`）
@@ -498,8 +498,7 @@ raben snapshot list [path] | restore <snapshot_id> [--cascade-recalc]
 ### 9.4 桌面端 UI 视觉定稿（UI 蓝图 v1.5）
 Start Center（含一键 MCP 宿主注册）、Doc（类 Word，含 `data-raben-cite` 数字血缘一键跳源表与暗色主题 A4 纸面图表/表格自动映射）、Sheet（类 Excel 百万行，含外部漂移三动作横幅）、Deck（类 PPT）、MCP ChangeSet Diff 审阅弹窗（含安全审计条、大表结构化 Diff 规范与局部拆包过期阻断）、Brand Kit Pro 软门禁预览弹窗、F5 全屏/双屏演讲放映（演讲者控台固定暗色工作室外壳 `black-thangka`、幻灯片画布跟随文档主题、完整 `role="dialog"` 焦点陷阱）与三格式统一打印预览（含暗色图表浅纸自动映射与完整 WAI-ARIA `dialog` 焦点陷阱）的视觉骨架及 8 套主题高对比度/无障碍适配已全部锁定：
 
-- **视觉规范文档**：[`docs/design-system.md`（§3 桌面 UI 蓝图）](./design-system.md#desktop-ui-blueprint)
-- **可交互高保真原型**：[`docs/prototypes/desktop-ui-preview.html`](./prototypes/desktop-ui-preview.html)
+- **桌面端 UI 蓝图与原型**：维护于内部主仓 `docs/design-system.md` 与 `docs/prototypes/desktop-ui-preview.html`。
 
 ---
 
