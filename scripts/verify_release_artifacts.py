@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Verify release artifact size envelopes, CycloneDX 1.5 SBOM integrity, and SHA-256 sums.
 
-Enforces Contract 03 §2.2:
-- `raben` CLI binary: Stretch <= 35 MiB, Ceiling <= 60 MiB (uncompressed Linux GNU with embedded OFL `Jomolhari-Regular.ttf` is ~55.53 MiB; gzip archive ~21 MiB)
-- Desktop installer artifacts: Stretch <= 25 MiB, Ceiling <= 32 MiB
+Enforces Contract 03 §2.2 & ADR-0013:
+- `raben` CLI binary: Stretch <= 35 MiB, Ceiling <= 60 MiB
+- Single-arch desktop installers (`.msi`, `.exe`, `.deb`, `.dmg`): Stretch <= 45 MiB, Ceiling <= 60 MiB (macOS Universal <= 110 MiB via `--desktop-ceiling-mb`)
+- Self-contained Linux `.AppImage` (bundles GTK/WebKit runtime libs): Ceiling <= 140 MiB
 """
 
 from __future__ import annotations
@@ -95,8 +96,9 @@ def main() -> int:
     parser.add_argument("--checksums-out", type=Path, default=None)
     parser.add_argument("--cli-stretch-mb", type=float, default=35.0)
     parser.add_argument("--cli-ceiling-mb", type=float, default=60.0)
-    parser.add_argument("--desktop-stretch-mb", type=float, default=25.0)
-    parser.add_argument("--desktop-ceiling-mb", type=float, default=32.0)
+    parser.add_argument("--desktop-stretch-mb", type=float, default=45.0)
+    parser.add_argument("--desktop-ceiling-mb", type=float, default=60.0)
+    parser.add_argument("--appimage-ceiling-mb", type=float, default=140.0)
     args = parser.parse_args()
 
     errors: list[str] = []
@@ -123,12 +125,15 @@ def main() -> int:
                 desktop_paths.append(entry)
 
     for art_path in desktop_paths:
+        is_appimage = art_path.suffix.lower() == ".appimage"
+        ceiling = args.appimage_ceiling_mb if is_appimage else args.desktop_ceiling_mb
+        stretch = min(args.desktop_stretch_mb, ceiling)
         checked.append(
             check_artifact(
                 art_path,
                 "desktop",
-                args.desktop_stretch_mb,
-                args.desktop_ceiling_mb,
+                stretch,
+                ceiling,
                 errors,
                 warnings,
             )

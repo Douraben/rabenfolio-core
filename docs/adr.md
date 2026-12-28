@@ -26,6 +26,7 @@
 | [ADR-0010](#adr-0010) | MCP / IPC 与工作区安全沙箱加固（Workspace Trust / SQL / PDF 断网 / Zero-PII） | Accepted | 安全黑盒契约测试集 |
 | [ADR-0011](#adr-0011) | 品牌化导出分层：开源页眉页脚原语 + Pro Brand Kit | Accepted | 导出 Golden + `cargo-deny` 零授权依赖 |
 | [ADR-0012](#adr-0012) | 藏文（`bo`）内容一等支持与藏文界面本地化解耦 | Accepted | Spike S2/S3 + 藏文黄金样张 + 母语评审 |
+| [ADR-0013](#adr-0013) | 桌面端保持独立 `externalBin` 双二进制与分形态安装包体积门禁 | Accepted | `scripts/verify_release_artifacts.py` + `desktop-release.yml` |
 
 ---
 
@@ -323,6 +324,28 @@ macOS `WKWebView`、Windows `WebView2` 与 Linux `WebKitGTK` 三套浏览器内�
    - **Phase 2.1+**：TipTap 可视编辑与纯 Rust `.docx` 复杂文种（`w:cs` / `w:szCs` / `w:lang w:bidi="bo-CN"`）同期交付。
 2. **藏文界面翻译解耦**：`locales/bo.json` 后续按母语译者资源补充，不阻塞功能排期（缺失键优先回退 `zh-CN` 再回退 `en`）。
 3. **母语排版验收**：Spike S3 对比 Noto Sans Tibetan 与乌金体衬线字体（Noto Serif Tibetan / Jomolhari），发布前经 1–2 位母语用户审定样张。**Phase 0 实测倾向**：Spike S3 实测 `Jomolhari-Regular.ttf`（OFL-1.1，~`2.2 MB`，较 `NotoSerifTibetan` 增量 `+1.6 MB` 仍稳落 `55 MB` 上限内）在 Typst `0.15.1` + `pdftotext` 下 **`ToUnicode` 严格逐字 `100%` 匹配**（`NotoSerifTibetan` 存在元音后插空格与孤立组合标记重复）；待轨道 B 1–2 位母语评审签收后固化默认字体。
+
+---
+
+<a id="adr-0013"></a>
+## ADR-0013：桌面端保持独立 `externalBin` 双二进制与分形态安装包体积门禁
+
+- **状态**：Accepted · **日期**：2026-12-28
+
+### 背景
+Phase 2.0 `desktop-release.yml`（Run `52288630872`）首次三平台真实 `tauri build` 实测表明，桌面安装包内同时包含静态链接 `raben-core`（Polars + Typst + `Jomolhari-Regular.ttf`）的 `rabenfolio-desktop` 主程序与独立 `externalBin` `raben` CLI 后，实测压缩体积为：
+- Windows `arm64`：NSIS `32.72 MiB` / MSI `48.60 MiB`；
+- Windows `x64`：NSIS `35.03 MiB` / MSI `50.50 MiB`；
+- Linux `x64`：`.deb` `52.54 MiB` / `.AppImage` `122.61 MiB`（含 GTK/WebKit 运行时库）。
+
+若改为 Multi-Call 单二进制虽可将单架构安装包压至 `~26 MiB`，但会牺牲 `raben` 零 GUI 依赖冷启动与 Windows 原生 `console` 子系统终端体验，并增加跨层耦合。
+
+### 决策
+1. **保持独立 `externalBin` 双二进制架构**（严守 `ADR-0001` 与契约 03 §4.2）：开源无头 `raben` CLI 与闭源桌面主程序维持物理进程隔离，优先保障 AI Agent / MCP 启动速度、无头环境兼容性与 Windows 原生终端体验。
+2. **分形态桌面安装包体积门禁**（更新契约 03 §2.2 桌面端上限，由 [`scripts/verify_release_artifacts.py`](../scripts/verify_release_artifacts.py) 强制执行）：
+   - 单架构原生安装包（`.msi` / `.exe` / `.deb` / 单架构 `.dmg`）：Stretch `≤ 45 MiB`，Ceiling **`≤ 60 MiB`**；
+   - macOS Universal `.dmg`（`arm64 + x64` 双架构）：Ceiling **`≤ 110 MiB`**；
+   - Linux `.AppImage`（自包含运行时库）：Ceiling **`≤ 140 MiB`**。
 
 ---
 
