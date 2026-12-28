@@ -16,8 +16,6 @@
 | **[`contracts/04-engineering-and-release-contract.md`](./contracts/04-engineering-and-release-contract.md)** | **契约 04（工程化 / 测试 / 供应链）**：Rust 工具链与 Linux `musl` `mimalloc`、双 Cargo Workspace 与方案 1 `assets/branding/` 源码仓只读镜像 + `crates.io` 剔除、CI/CD 矩阵、10 层测试策略、Schema 向前兼容规则、KMS 密钥轮换与零遥测诊断包 | CI/CD、安全测试与版本发布 |
 | **[`design-system.md`](./design-system.md)** | **视觉与桌面设计系统规范**：曜石折纸渡鸦品牌色彩隔离边界、8 套官方主题语义 Token（v1.4.1，含 `--rf-paper-*` 纸面 SSOT 与强调色三件套）、桌面端三栏骨架与五大弹窗规范（v1.5）、桌面无障碍不变式（WAI-ARIA / 键盘焦点环 / Canvas `grid` 镜像） | 前端 UI 组件库、主题与导出模板开发 |
 | **[`adr.md`](./adr.md)** | **架构决策记录总集（ADR-0001 ~ ADR-0012）**：12 项关键技术与产品分层决策的背景、备选对比、量化验收指标与固定锚点（`#adr-0001` ~ `#adr-0012`） | 架构评审与 Phase 0 Spike 结论回写 |
-| **[`implementation-plan.md`](./implementation-plan.md)** | **开发实施方案（Phase 0 + Phase 1）**：`spikes/` 与双 Cargo Workspace 目标目录、Phase 0 S1–S4 逐项执行手册（`P0-T0`–`P0-T5`）、Phase 1 开源 MCP 引擎逐周 WBS（`P1-T1`–`P1-T9`）、高危失效测试绑定与 Phase 1.5/2.0 衔接接口 | 研发实施 / AI Coding Agent / 里程碑验收 |
-| **[`release-readiness.md`](./release-readiness.md)** | **Phase 1 / 1.5 发布就绪清单**：三平台导出一致性验证结果、开源镜像白名单与发布密钥检查单、MCP Registry 上架检查单及 Phase 0 Track B 待签收项 | 发布验收 / 开源镜像 / MCP Registry |
 | **[`CHANGELOG.md`](./CHANGELOG.md)** | **架构与设计系统演进日志**：`v0.5 → v1.0` 历轮设计审查收口记录，以及主题设计系统 `v1.0 → v1.4.1` 历次保色相明度调色归档 | 历史溯源 |
 
 ---
@@ -36,8 +34,8 @@
 ## 3. 按角色推荐阅读路径
 
 - **首次了解项目（10 分钟）**：根 [`README.md`](../README.md) → [`architecture.md`](./architecture.md)（§1–§4、§10）→ 浏览器打开 [`prototypes/desktop-ui-preview.html`](./prototypes/desktop-ui-preview.html) 与 [`prototypes/architecture-diagram.html`](./prototypes/architecture-diagram.html)。
-- **启动 Phase 0 技术 Spike 与 Phase 1 研发**：[`implementation-plan.md`](./implementation-plan.md)（逐任务执行手册与门禁断言）→ [`architecture.md#phase-0-spike`](./architecture.md#phase-0-spike)（§13 S1–S4 任务表）→ [`adr.md`](./adr.md)（重点核对标 🧪 的 ADR-0003 / 0004 / 0005 / 0008 验收阈值）。
-- **编码 Agent / 模块开发者按需加载（最小上下文开销，工作区全局规则见根 [`AGENTS.md`](../AGENTS.md) 与 [`GEMINI.md`](../GEMINI.md)）**：
+- **架构设计与决策背景**：[`architecture.md#phase-0-spike`](./architecture.md#phase-0-spike)（§13 S1–S4 任务表）→ [`adr.md`](./adr.md)（重点核对 ADR-0003 / 0004 / 0005 / 0008 验收阈值）。
+- **编码 Agent / 模块开发者按需加载（最小上下文开销）**：
   - 开发 **`workspace / sheet_csv / formula / snapshot`** → 仅加载 [`contracts/01`](./contracts/01-storage-and-formula-contract.md) + [`adr.md#adr-0002`](./adr.md#adr-0002) / [`#adr-0005`](./adr.md#adr-0005)；
   - 开发 **`changeset / raben-mcp / raben-cli / raben-ipc`** → 仅加载 [`contracts/02`](./contracts/02-mcp-changeset-ipc-contract.md) + [`adr.md#adr-0006`](./adr.md#adr-0006) / [`#adr-0010`](./adr.md#adr-0010)；
   - 开发 **`pipeline / Typst PDF / 藏文排版 / Tauri 壳`** → 仅加载 [`contracts/03`](./contracts/03-pipeline-i18n-shipping-contract.md) + [`design-system.md`](./design-system.md)；

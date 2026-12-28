@@ -8,7 +8,7 @@
 - [ ] **Gemini CLI** (`0.74.1`, optional follow-up): real-binary CLI contract verified (`raben --schema` matches `tools/list` `16/16` with `0` mismatches; authorized `@shared/notes.md` mount included and `.raben/` excluded). Layer 1 recognized `.gemini/settings.json`; Layer 2 blocked upstream (`Gemini Code Assist for individuals` deprecated in favor of Antigravity; requires `GEMINI_API_KEY` or `GOOGLE_CLOUD_PROJECT`).
 
 ## MCP Registry Manifest Template
-> Canonical manifest lives at repository root [`server.json`](../../../server.json) and is validated by [`scripts/verify_mcp_registry.py`](../../../scripts/verify_mcp_registry.py). Release steps are tracked in [`docs/release-readiness.md`](../../../docs/release-readiness.md).
+> Canonical manifest lives at repository root [`server.json`](../../../server.json) and is validated by [`scripts/verify_mcp_registry.py`](../../../scripts/verify_mcp_registry.py).
 ```json
 {
   "name": "io.github.Douraben/rabenfolio",

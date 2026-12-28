@@ -4,8 +4,6 @@ on:
   pull_request:
     paths:
       - "README.md"
-      - "AGENTS.md"
-      - "GEMINI.md"
       - "NOTICE"
       - "LICENSE*"
       - "assets/branding/**"

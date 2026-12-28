@@ -20,7 +20,7 @@
 ### 1.1 Open-Core 单主干双 Cargo Workspace、许可证边界与自动镜像策略（方案 1 品牌只读镜像）
 - **单主干双 Workspace（SSOT）**：私有 Monorepo（`Douraben/RabenFolio`）作为唯一日常开发主干，但从第一天起将**根 `Cargo.toml` 严格限定为纯开源 `crates/*`**，闭源桌面端 `apps/desktop/src-tauri/` 使用独立 Cargo Workspace 并以相对路径引用内核。这样双人团队仍可在单次 PR 中原子联调内核与桌面端，同时根 `Cargo.toml` 与根 `Cargo.lock` 100% 纯净无闭源成员；
 - **许可证与商标保留（方案 1）**：仓库根目录提交 [`LICENSE-MIT`](../../LICENSE-MIT)、[`LICENSE-APACHE`](../../LICENSE-APACHE) 与 [`NOTICE`](../../NOTICE)（个人版权主体 `Raben (Douraben)`）——明确 `crates/*`、`assets/themes/*`、`scripts/*` 与开源规范采用 `MIT OR Apache-2.0` 双许可；`apps/desktop/*` 为商业专有代码；`RabenFolio` 名称与 `assets/branding/*` 曜石折纸渡鸦标识保留 100% 商标与品牌著作权（**不**适用 `MIT OR Apache-2.0` 许可，仅限官方仓库只读文档展示，严禁第三方商业套壳重分发，且通过 `Cargo.toml` `exclude` 从 `crates.io` 源码包中物理剔除）；
-- **单向自动镜像（CI Mirror · 含 `assets/branding/` 只读白名单）**：Phase 1 开源发布起，通过 GitHub Actions（`git-filter-repo` / Copybara）在每次合并至 `main` 及打 Release tag 时，自动将开源白名单路径（根 `Cargo.toml` / `Cargo.lock`、`crates/raben-*`、`assets/themes/`、只读品牌展示目录 `assets/branding/`、`scripts/`、开源契约 `docs/` 与 `README.md` / `AGENTS.md` / `GEMINI.md` / `LICENSE-MIT` / `LICENSE-APACHE` / `NOTICE`）单向镜像同步至公开开源仓库——保证公开仓 `README.md` 顶栏徽标与全部架构文档链接完整渲染且 `check_doc_links.py` 100% 绿灯，同时在 CI 中用 **`cargo check --locked`** 断言导出树零闭源 `apps/desktop/` 残留且可独立零改写编译；公开仓库收到的外部社区 PR 经补丁审核合入主干后自动回推。
+- **单向自动镜像（CI Mirror · 含 `assets/branding/` 只读白名单）**：Phase 1 开源发布起，通过 GitHub Actions（`git-filter-repo` / Copybara）在每次合并至 `main` 及打 Release tag 时，自动将开源白名单路径（根 `Cargo.toml` / `Cargo.lock`、`crates/raben-*`、`assets/themes/`、只读品牌展示目录 `assets/branding/`、`scripts/`、开源契约 `docs/` 与 `README.md` / `LICENSE-MIT` / `LICENSE-APACHE` / `NOTICE`）单向镜像同步至公开开源仓库——保证公开仓 `README.md` 顶栏徽标与全部架构文档链接完整渲染且 `check_doc_links.py` 100% 绿灯，同时在 CI 中用 **`cargo check --locked`** 断言导出树零闭源 `apps/desktop/` 残留且可独立零改写编译；公开仓库收到的外部社区 PR 经补丁审核合入主干后自动回推。
 
 ## 2. CI/CD 矩阵
 
@@ -30,7 +30,7 @@
 | 跨平台单元 + 集成测试 | macOS arm64、Windows x64、Linux x64 | 每个 PR |
 | MSRV 构建与开源子树 `cargo check --locked` 独立编译校验 | Linux x64 | 每个 PR |
 | `wasm32` 构建（`doc_md`、`formula`） | Linux x64 | 每个 PR（Phase 1 末启用，ADR-0001） |
-| 设计 Token 与文档/SVG 门禁：`build_tokens.py --check` + `check_contrast.py`（每套主题 **64 项**共 512 项 WCAG AA / 胶囊 / 涨跌语义色 / 纸面 / 暗色打印映射 / 图表色 ΔE + 原型非文本色/动态插值/最小字号/ARIA 静态门禁）+ `check_doc_links.py`（Markdown & HTML 相对链接 + `#anchor` 锚点 + SVG `<defs>` ID 唯一性） | Linux x64 | 改动 `README.md`、`AGENTS.md`、`GEMINI.md`、`NOTICE`、`LICENSE*`、`assets/**`、`scripts/**` 或 `docs/**` 的 PR |
+| 设计 Token 与文档/SVG 门禁：`build_tokens.py --check` + `check_contrast.py`（每套主题 **64 项**共 512 项 WCAG AA / 胶囊 / 涨跌语义色 / 纸面 / 暗色打印映射 / 图表色 ΔE + 原型非文本色/动态插值/最小字号/ARIA 静态门禁）+ `check_doc_links.py`（Markdown & HTML 相对链接 + `#anchor` 锚点 + SVG `<defs>` ID 唯一性） | Linux x64 | 改动 `README.md`、`NOTICE`、`LICENSE*`、`assets/**`、`scripts/**` 或 `docs/**` 的 PR |
 | i18n 词典 Key 完整性 | Linux x64 | 改动 `locales/**` 的 PR |
 | 模糊测试（短时） | Linux x64 | 每晚 |
 | 发布构建（CLI） | macOS universal、Windows x64 / arm64、Linux musl x64 / arm64（`mimalloc`） | 打 tag |

@@ -79,7 +79,6 @@ rabenfolio-core/
 │   └── branding/        # Read-only brand assets for docs display (excluded from crates.io)
 ├── docs/                # Architecture specs, contracts, design system & ADRs
 ├── scripts/             # Build, contrast, link & release verification scripts
-├── spikes/              # Isolated Phase 0 benchmarks & fixtures
 ├── server.json          # MCP Registry manifest
 ├── LICENSE-MIT / LICENSE-APACHE
 └── NOTICE               # Open-Core scope & trademark notice
@@ -91,11 +90,11 @@ rabenfolio-core/
 - [x] **Delivery Pipeline** — 21-function formula DAG, `.xlsx ↔ .csv` round-trip, SVG charts with `data-raben-cite` lineage, embedded Typst PDF with Tibetan typesetting, and `raben-ipc` bridge.
 - [ ] **Cross-Platform Desktop Sign-Off & Commercial App** — Tracked separately for the proprietary RabenFolio desktop workbench.
 
-For architecture specs and engineering contracts, start at [`docs/README.md`](docs/README.md). Contributors and AI coding agents should read [`AGENTS.md`](AGENTS.md) before making changes.
+For architecture specs and engineering contracts, start at [`docs/README.md`](docs/README.md).
 
 ## License & Trademark Notice
 
 Copyright © 2026 **Raben (Douraben)**.
 
-- **Open-Source Core (`crates/`, `assets/themes/`, `scripts/`, `docs/`, `AGENTS.md`, `GEMINI.md`)**: Dual-licensed under [`LICENSE-MIT`](LICENSE-MIT) or [`LICENSE-APACHE`](LICENSE-APACHE) (`MIT OR Apache-2.0`).
+- **Open-Source Core (`crates/`, `assets/themes/`, `scripts/`, `docs/`)**: Dual-licensed under [`LICENSE-MIT`](LICENSE-MIT) or [`LICENSE-APACHE`](LICENSE-APACHE) (`MIT OR Apache-2.0`).
 - **Brand Trademarks (`RabenFolio`, `assets/branding/`)**: All rights reserved. Included read-only here for documentation display and excluded from `crates.io` packages. See [`NOTICE`](NOTICE) for full terms.

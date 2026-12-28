@@ -74,7 +74,6 @@ RabenFolio 的本质是一个 **Headless Rust 办公内核（`raben-core`）**�
 ### 4.2 Monorepo 目录结构
 ```text
 RabenFolio/
-├── AGENTS.md / GEMINI.md          # AI Coding Agent 工作区规则、架构不变式与按需加载路由
 ├── LICENSE-MIT / LICENSE-APACHE   # 开源部分 MIT OR Apache-2.0 双许可（Raben (Douraben)）
 ├── NOTICE                         # Open-Core 授权范围与 RabenFolio 品牌商标保留声明（方案 1 只读镜像）
 ├── Cargo.toml                     # 纯开源 Rust Workspace（仅含 crates/*，exclude 剔除 assets/branding/**）
@@ -672,6 +671,6 @@ Start Center（含一键 MCP 宿主注册）、Doc（类 Word，含 `data-raben-
 | 验证 `row_key` 主键行锚定在外部插入/删除/排序行后的公式重定位，以及 `formula-deps.json` 跨表拓扑级联重算与 `TODAY()/NOW()` 缓存重建零 diff 冻结 | 级联与冻结用例通过表 |
 
 ### 13.6 Phase 0 出口评审清单（第 2 周末）
-- [x] 提交 [`s1-report.md`](../spikes/s1-report.md) ~ [`s4-report.md`](../spikes/s4-report.md) 四份量化测量报告；
+- [x] 提交 `s1-report.md` ~ `s4-report.md` 四份量化测量报告（保存在内部主仓 `spikes/` 目录）；
 - [x] 轨道 A 定稿：将 [ADR-0003](./adr.md#adr-0003) / [ADR-0005](./adr.md#adr-0005) 由 `Proposed 🧪` 更新为 `Accepted` 并移除对应 `🧪` 标记（Phase 1 无头引擎准入 **GO**）；
 - [ ] 轨道 B 签收：完成 Windows 11 `WebView2` / Ubuntu 24.04 `WebKitGTK` 10 s 滚动帧率与三平台页数一致对照、VoiceOver/NVDA 读屏、藏文 IME 截图及 1–2 位藏文母语用户 `Jomolhari` vs `Noto Serif Tibetan` 样张签收后，将 [ADR-0004](./adr.md#adr-0004) / [ADR-0008](./adr.md#adr-0008) 转为 `Accepted` 并移除剩余 `🧪` 标记。

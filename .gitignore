@@ -49,3 +49,7 @@ apps/desktop/test-results/
 apps/desktop/playwright-report/
 fuzz/target/
 fuzz/artifacts/
+
+# Local AI agent instructions (never push to GitHub)
+/AGENTS.md
+/GEMINI.md

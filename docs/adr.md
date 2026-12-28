@@ -16,12 +16,12 @@
 |---|---|---|---|
 | [ADR-0001](#adr-0001) | Headless Rust 内核 + Tauri v2 桌面端 | Accepted | `wasm32` 编译 CI 作业 |
 | [ADR-0002](#adr-0002) | 纯文本一等公民与 `.raben/` 可提交 / 本地私有拆分 | Accepted | 克隆零漂移与零脏改动集成测试 |
-| [ADR-0003](#adr-0003) | 分析引擎选型：Polars（备选 DataFusion）与双层体积包络 | Accepted | [Spike S1](../spikes/s1-report.md) + [Spike S3 四合一](../spikes/s3-report.md) |
-| [ADR-0004](#adr-0004) | 打印 / PDF 管线：Doc/Sheet 走内嵌 Typst，Deck 走浏览器沙箱 | Accepted | [Spike S3](../spikes/s3-report.md) + 三平台 CI (`52067658538`) |
-| [ADR-0005](#adr-0005) | 公式引擎唯一权威语义（Excel）与行锚定、跨表级联、易失冻结 | Accepted | [Spike S4](../spikes/s4-report.md) |
+| [ADR-0003](#adr-0003) | 分析引擎选型：Polars（备选 DataFusion）与双层体积包络 | Accepted | Spike S1 + Spike S3 四合一 |
+| [ADR-0004](#adr-0004) | 打印 / PDF 管线：Doc/Sheet 走内嵌 Typst，Deck 走浏览器沙箱 | Accepted | Spike S3 + 三平台 CI (`52067658538`) |
+| [ADR-0005](#adr-0005) | 公式引擎唯一权威语义（Excel）与行锚定、跨表级联、易失冻结 | Accepted | Spike S4 |
 | [ADR-0006](#adr-0006) | ChangeSet 四阶段提交日志、锁外预计算与 `(数据, Sidecar)` 原子配对 | Accepted | `proptest` 随机崩溃点注入 |
 | [ADR-0007](#adr-0007) | 路线图分层：Phase 0 Spike → 收窄 Phase 1 → 桌面审阅器优先 | Accepted | 阶段出口评审 |
-| [ADR-0008](#adr-0008) | Sheet 视口二进制通道、瓦片预取与 60fps 保底 + ARIA 网格镜像 | Proposed 🧪（轨道 A & macOS 真机已通过 · 待轨道 B 签收） | [Spike S2](../spikes/s2-report.md) |
+| [ADR-0008](#adr-0008) | Sheet 视口二进制通道、瓦片预取与 60fps 保底 + ARIA 网格镜像 | Proposed 🧪（轨道 A & macOS 真机已通过 · 待轨道 B 签收） | Spike S2 |
 | [ADR-0009](#adr-0009) | 主题 Token 可访问性 CI 门禁（WCAG 2.x AA · 64 项/主题共 512 项） | Accepted | `scripts/check_contrast.py` |
 | [ADR-0010](#adr-0010) | MCP / IPC 与工作区安全沙箱加固（Workspace Trust / SQL / PDF 断网 / Zero-PII） | Accepted | 安全黑盒契约测试集 |
 | [ADR-0011](#adr-0011) | 品牌化导出分层：开源页眉页脚原语 + Pro Brand Kit | Accepted | 导出 Golden + `cargo-deny` 零授权依赖 |
@@ -98,7 +98,7 @@ Sheet 引擎需要支撑百万行 CSV 秒级统计画像、筛选、聚合与只
 - **Apache DataFusion**：因单引擎体积超限否决。
 - **DuckDB**：C++ 依赖增加静态交叉编译与体积负担，仅作最后备选。
 
-### 实测验证结果（[Spike S1](../spikes/s1-report.md) + [Spike S3 四合一](../spikes/s3-report.md)）
+### 实测验证结果（Spike S1 + Spike S3 四合一）
 | 指标 | 量化目标 | 实测结果 | 判定 |
 |---|---|---|---|
 | 单引擎 `musl + mimalloc` 体积（`opt-level = 3`） | 留出 Typst/ICU4X/藏文字体余量 | 裁剪版 Polars **`39.03 MB`** vs 伞包 `53.10 MB` vs DataFusion `70.90 MB` | **PASS** |
@@ -135,7 +135,7 @@ macOS `WKWebView`、Windows `WebView2` 与 Linux `WebKitGTK` 三套浏览器内�
 - `LaTeX → Typst math` 200 条常用公式直接转换率 **≥ 90%**（其余 100% 无损回退 SVG）；
 - 藏文 PDF 的 `ToUnicode` 映射完整，文本提取与原文逐字符 100% 一致。
 
-### Phase 0 轨道 A 实测结论（[Spike S3](../spikes/s3-report.md)）
+### Phase 0 轨道 A 实测结论（Spike S3）
 - **全部轨道 A 指标已通过**：24 页三语 `sample-report.md` 渲染 **`17.6 ms`**（中位数）、`200 / 200 (100.0%)` LaTeX 公式直转并经 `typst 0.15.1` 真实编译、`TypstWorld` 越界/符号链接/超时/页数护栏全部拦截、`opt-level = "z"` 四合一 `musl` 单二进制实测 **`49.91 MB`**、`Jomolhari-Regular.ttf` `ToUnicode` 提取严格逐字 **`100%`** 一致。
 - **待轨道 B 签收（转 `Accepted` 前必过）**：Windows / Linux / macOS 三平台页数一致性对照及 1–2 位藏文母语用户对 `Jomolhari` vs `Noto Serif Tibetan` 样张评审签收。
 
@@ -156,7 +156,7 @@ macOS `WKWebView`、Windows `WebView2` 与 Linux `WebKitGTK` 三套浏览器内�
 4. **跨表引用反向依赖与同事务级联重算**：本地 `.raben/cache/state/formula-deps.json` 维护跨 CSV 引用拓扑图；上游表保存或经 ChangeSet 修改时，同事务自动生成 `csv_cascade_recalc` 级联重算下游 CSV（拆单剔除下游表时报 `W_FORMULA_DEPENDENT_STALE` / `--strict` 报 `ERR_CHANGESET_DEPENDENT_STALE`）。
 5. **易失函数冻结语义**：`TODAY()` / `NOW()` 在普通打开浏览或 `git clone` 后重建 `cache/state/` 时一律冻结采用磁盘 `.csv` 当前已存值，仅在编辑公式或显式触发 `--volatile` / `recalculate_volatile: true` 时推进时钟。
 
-### 实测验证结果（[Spike S4](../spikes/s4-report.md)）
+### 实测验证结果（Spike S4）
 - 首批 21 个核心函数在 **`529 / 529 (100.0%)`** Excel 兼容语料上通过；
 - `SUM / AVERAGE / COUNT / IF / ROUND` 标量与 Polars 下推路径在 **`150,000 / 150,000`** 随机样本（`100k` 混合类型 + `50k` 强制 `used_polars == true`）下**零差异**；
 - 100 万行整列 `=[@qty]*[@unit_price]` 下推求值耗时 **`0.53 ms` 中位数**（目标 `≤ 1,000 ms`）；
@@ -227,8 +227,8 @@ macOS `WKWebView`、Windows `WebView2` 与 Linux `WebKitGTK` 三套浏览器内�
 - 1M 行 × 18 列连续快速滚动 10 s：macOS / Windows `p95 ≤ 16.7 ms`，Linux WebKitGTK `p95 ≤ 25 ms`；单瓦片请求往返 `≤ 4 ms`；
 - VoiceOver 与 NVDA 可准确朗读活动单元格坐标、值与公式状态。
 
-### Phase 0 轨道 A & macOS / Windows 11 实测结论（[Spike S2](../spikes/s2-report.md)）
-- **macOS Apple M5 Max `WKWebView` + VoiceOver 实机通过**：1M×18 CSV 加载 **`164.76 ms`**，10 s 连续快速滚动 **`60.04 FPS`**（`601` 帧、`0` 帧超 `25 ms`），LRU 命中率 **`100.0%`**，单瓦片 RTT **`p95 = 1 ms`**，藏文行高 **`34px`**（`≥ 32px`），ARIA `role="grid"` DOM（24 挂载行）、**macOS VoiceOver 人工读屏（2026-12-27，`M2` 播报准确、焦点同步、藏文行清晰）** 及 **macOS 桌面端藏文 IME 输入与深叠加渲染截图（[`macos-tibetan-ime-sheet.png`](../spikes/evidence/macos-tibetan-ime-sheet.png)）** 均验证通过。
+### Phase 0 轨道 A & macOS / Windows 11 实测结论（Spike S2）
+- **macOS Apple M5 Max `WKWebView` + VoiceOver 实机通过**：1M×18 CSV 加载 **`164.76 ms`**，10 s 连续快速滚动 **`60.04 FPS`**（`601` 帧、`0` 帧超 `25 ms`），LRU 命中率 **`100.0%`**，单瓦片 RTT **`p95 = 1 ms`**，藏文行高 **`34px`**（`≥ 32px`），ARIA `role="grid"` DOM（24 挂载行）、**macOS VoiceOver 人工读屏（2026-12-27，`M2` 播报准确、焦点同步、藏文行清晰）** 及 **macOS 桌面端藏文 IME 输入与深叠加渲染截图（`spikes/evidence/macos-tibetan-ime-sheet.png`）** 均验证通过。
 - **Windows 11 `PC-DOULABEN` `WebView2` + NVDA `2026.3` 实机通过（2026-12-27，Build `22631` / RTX 3060 / `WebView2 159.0.4402.78`）**：1M×18 CSV 加载 **`163.54 ms`**，10 s 连续快速滚动 **`144.06 FPS`**（`1,441` 帧、`60,522` 行、`p50 = 6.9 ms` / **`p95 = 7.1 ms`** / `max = 7.3 ms`、**`0` 帧超 `16.7 ms`**），LRU 命中率 **`99.85%`**（`5,751` 瓦片预取），单瓦片 RTT **`Channel p95 = 2 ms` / JSON `p95 = 1 ms`**，藏文行高 **`34px`**（目视渲染清晰无裁切），ARIA `role="grid"` DOM（25 挂载行）与 **NVDA `2026.3` 人工读屏（`M2` 坐标/数值/公式播报准确、焦点同步）** 均验证通过。
 - **Ubuntu 24.04.5 LTS `irms` `WebKitGTK 4.1 2.52.6` 实机采集（2026-12-28，Intel HD Graphics 630）**：1M×18 CSV 加载 **`378.55 ms`**，单瓦片 RTT **`Channel p95 = 3 ms` / JSON `p95 = 2 ms`**，LRU 命中率 **`95.18%`**，藏文行高 **`34px`**，ARIA `role="grid"` DOM（25 挂载行、`M2` 标签准确）验证通过；10 s 连续滚动 **`48.52 FPS`**（`mean = 20.599 ms` / `p50 = 20 ms` / **`p95 = 30 ms`** / `max = 63 ms`，CI `xvfb-run` 软渲染 `45.03 FPS` / `p95 = 30 ms`）。`p95` 较 `25 ms` 目标高出 `+5 ms`，主因为原型 `Channel` 在三平台均触发 `Array(19580)` JS 装箱与 GC 抖动。
 - **传递给 Phase 2 正式实现的两项关键修正**：① Tauri `v2.13.1` `Channel<InvokeResponseBody::Raw>` 在 macOS `WKWebView`、Windows `WebView2` 与 Linux `WebKitGTK 4.1` 三平台下均发生 `Array(19580)` 装箱，建议改用 `tauri::ipc::Response::new(bytes)` 或自定义 `raben-tile://` URI Scheme 确保真正零拷贝 `ArrayBuffer`；② 固定 `8 B/格` 索引表在短文本/空值密集表下体积大于 JSON（`19,580 B` vs `16,351 B`），Phase 2 改用字典编码/空值位图紧凑列式帧或 Arrow IPC。
@@ -323,7 +323,7 @@ macOS `WKWebView`、Windows `WebView2` 与 Linux `WebKitGTK` 三套浏览器内�
    - **Phase 2.0**：CodeMirror 6 与系统藏文输入法组合态兼容、字素簇光标/删除、正文 `line-height: 1.7` 与 Sheet 网格自适应行高（最小 `32px` + `1.08×` 光学字号补偿）；
    - **Phase 2.1+**：TipTap 可视编辑与纯 Rust `.docx` 复杂文种（`w:cs` / `w:szCs` / `w:lang w:bidi="bo-CN"`）同期交付。
 2. **藏文界面翻译解耦**：`locales/bo.json` 后续按母语译者资源补充，不阻塞功能排期（缺失键优先回退 `zh-CN` 再回退 `en`）。
-3. **母语排版验收**：Spike S3 对比 Noto Sans Tibetan 与乌金体衬线字体（Noto Serif Tibetan / Jomolhari），发布前经 1–2 位母语用户审定样张。**Phase 0 实测倾向**：[Spike S3](../spikes/s3-report.md) 实测 `Jomolhari-Regular.ttf`（OFL-1.1，~`2.2 MB`，较 `NotoSerifTibetan` 增量 `+1.6 MB` 仍稳落 `55 MB` 上限内）在 Typst `0.15.1` + `pdftotext` 下 **`ToUnicode` 严格逐字 `100%` 匹配**（`NotoSerifTibetan` 存在元音后插空格与孤立组合标记重复）；待轨道 B 1–2 位母语评审签收后固化默认字体。
+3. **母语排版验收**：Spike S3 对比 Noto Sans Tibetan 与乌金体衬线字体（Noto Serif Tibetan / Jomolhari），发布前经 1–2 位母语用户审定样张。**Phase 0 实测倾向**：Spike S3 实测 `Jomolhari-Regular.ttf`（OFL-1.1，~`2.2 MB`，较 `NotoSerifTibetan` 增量 `+1.6 MB` 仍稳落 `55 MB` 上限内）在 Typst `0.15.1` + `pdftotext` 下 **`ToUnicode` 严格逐字 `100%` 匹配**（`NotoSerifTibetan` 存在元音后插空格与孤立组合标记重复）；待轨道 B 1–2 位母语评审签收后固化默认字体。
 
 ---
 
