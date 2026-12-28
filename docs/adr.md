@@ -212,7 +212,7 @@ macOS `WKWebView`、Windows `WebView2` 与 Linux `WebKitGTK` 三套浏览器内�
 <a id="adr-0008"></a>
 ## ADR-0008：Sheet 视口二进制通道、瓦片预取与 60fps 保底 + ARIA 网格镜像
 
-- **状态**：Proposed 🧪（轨道 A、macOS/Windows 真机与 VoiceOver/NVDA 读屏已通过 · 待 Linux WebKitGTK 与藏文 IME 截图签收） · **更新日期**：2026-12-27
+- **状态**：Proposed 🧪（三平台真机基准、VoiceOver/NVDA 双端读屏与 macOS 藏文 IME 截图已采集 · 待零拷贝 Linux 复测与 Win/Linux 藏文 IME 截图） · **更新日期**：2026-12-28
 
 ### 背景
 百万行表格滚动期间若每帧经 Tauri `invoke` 做 JSON 序列化，无法稳定跑进 8.3–16.7 ms 帧预算（尤其 Linux `WebKitGTK`）；同时纯 HTML5 `<canvas>` 对屏幕阅读器完全不可见。
@@ -230,8 +230,9 @@ macOS `WKWebView`、Windows `WebView2` 与 Linux `WebKitGTK` 三套浏览器内�
 ### Phase 0 轨道 A & macOS / Windows 11 实测结论（[Spike S2](../spikes/s2-report.md)）
 - **macOS Apple M5 Max `WKWebView` + VoiceOver 实机通过**：1M×18 CSV 加载 **`164.76 ms`**，10 s 连续快速滚动 **`60.04 FPS`**（`601` 帧、`0` 帧超 `25 ms`），LRU 命中率 **`100.0%`**，单瓦片 RTT **`p95 = 1 ms`**，藏文行高 **`34px`**（`≥ 32px`），ARIA `role="grid"` DOM（24 挂载行）、**macOS VoiceOver 人工读屏（2026-12-27，`M2` 播报准确、焦点同步、藏文行清晰）** 及 **macOS 桌面端藏文 IME 输入与深叠加渲染截图（[`macos-tibetan-ime-sheet.png`](../spikes/evidence/macos-tibetan-ime-sheet.png)）** 均验证通过。
 - **Windows 11 `PC-DOULABEN` `WebView2` + NVDA `2026.3` 实机通过（2026-12-27，Build `22631` / RTX 3060 / `WebView2 159.0.4402.78`）**：1M×18 CSV 加载 **`163.54 ms`**，10 s 连续快速滚动 **`144.06 FPS`**（`1,441` 帧、`60,522` 行、`p50 = 6.9 ms` / **`p95 = 7.1 ms`** / `max = 7.3 ms`、**`0` 帧超 `16.7 ms`**），LRU 命中率 **`99.85%`**（`5,751` 瓦片预取），单瓦片 RTT **`Channel p95 = 2 ms` / JSON `p95 = 1 ms`**，藏文行高 **`34px`**（目视渲染清晰无裁切），ARIA `role="grid"` DOM（25 挂载行）与 **NVDA `2026.3` 人工读屏（`M2` 坐标/数值/公式播报准确、焦点同步）** 均验证通过。
-- **传递给 Phase 2 正式实现的两项关键修正**：① Tauri `v2.13.1` `Channel<InvokeResponseBody::Raw>` 在 macOS `WKWebView` 与 Windows `WebView2` 下均发生 `Array(19580)` 装箱，建议改用 `tauri::ipc::Response::new(bytes)` 或自定义 `raben-tile://` URI Scheme 确保真正零拷贝 `ArrayBuffer`；② 固定 `8 B/格` 索引表在短文本/空值密集表下体积大于 JSON（`19,580 B` vs `16,351 B`），Phase 2 改用字典编码/空值位图紧凑列式帧或 Arrow IPC。
-- **待轨道 B 签收（转 `Accepted` 前必过）**：Ubuntu 24.04 `WebKitGTK 4.1` 10 s 滚动帧率及 Windows / Linux 藏文 IME 截图。
+- **Ubuntu 24.04.5 LTS `irms` `WebKitGTK 4.1 2.52.6` 实机采集（2026-12-28，Intel HD Graphics 630）**：1M×18 CSV 加载 **`378.55 ms`**，单瓦片 RTT **`Channel p95 = 3 ms` / JSON `p95 = 2 ms`**，LRU 命中率 **`95.18%`**，藏文行高 **`34px`**，ARIA `role="grid"` DOM（25 挂载行、`M2` 标签准确）验证通过；10 s 连续滚动 **`48.52 FPS`**（`mean = 20.599 ms` / `p50 = 20 ms` / **`p95 = 30 ms`** / `max = 63 ms`，CI `xvfb-run` 软渲染 `45.03 FPS` / `p95 = 30 ms`）。`p95` 较 `25 ms` 目标高出 `+5 ms`，主因为原型 `Channel` 在三平台均触发 `Array(19580)` JS 装箱与 GC 抖动。
+- **传递给 Phase 2 正式实现的两项关键修正**：① Tauri `v2.13.1` `Channel<InvokeResponseBody::Raw>` 在 macOS `WKWebView`、Windows `WebView2` 与 Linux `WebKitGTK 4.1` 三平台下均发生 `Array(19580)` 装箱，建议改用 `tauri::ipc::Response::new(bytes)` 或自定义 `raben-tile://` URI Scheme 确保真正零拷贝 `ArrayBuffer`；② 固定 `8 B/格` 索引表在短文本/空值密集表下体积大于 JSON（`19,580 B` vs `16,351 B`），Phase 2 改用字典编码/空值位图紧凑列式帧或 Arrow IPC。
+- **待轨道 B 签收（转 `Accepted` 前必过）**：Windows / Linux 藏文 IME 截图及 Phase 2 零拷贝 `rf_tile_v2` 在 Linux `WebKitGTK 4.1` 下的 `p95 ≤ 25 ms` 复测。
 
 ---
 
