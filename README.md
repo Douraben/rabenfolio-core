@@ -48,6 +48,30 @@ Traditional office suites revolve around opaque `.docx` / `.xlsx` / `.pptx` arch
 
 ---
 
+## Install & MCP Quickstart
+
+Install the `raben` headless CLI / MCP engine via:
+
+```bash
+# Homebrew (macOS / Linux)
+brew tap Douraben/tap && brew install raben
+
+# Cargo (crates.io)
+cargo install raben-cli
+```
+
+Prebuilt release archives (`SHA256SUMS.txt` + CycloneDX SBOMs) are published at [Douraben/rabenfolio-core Releases](https://github.com/Douraben/rabenfolio-core/releases).
+
+Run the MCP server in safe human-review mode (default):
+
+```bash
+raben mcp --workspace . --write-mode review
+```
+
+- MCP Registry: `mcp-name: io.github.Douraben/rabenfolio`
+
+---
+
 ## Repository Layout
 
 ```text

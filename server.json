@@ -1,21 +1,29 @@
 {
-  "name": "io.github.douraben/rabenfolio",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Douraben/rabenfolio",
+  "title": "RabenFolio",
   "description": "Local-first AI-native office workbench MCP engine (Doc .md, Sheet .csv, Deck .html)",
   "version": "0.1.0",
+  "websiteUrl": "https://github.com/Douraben/rabenfolio-core#readme",
   "repository": {
     "url": "https://github.com/Douraben/rabenfolio-core",
-    "source": "github"
+    "source": "github",
+    "id": "1513905831"
   },
-  "protocols": [
-    "2025-06-18",
-    "2025-03-26"
-  ],
-  "command": "raben",
-  "args": [
-    "mcp",
-    "--workspace",
-    ".",
-    "--write-mode",
-    "review"
-  ]
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "protocols": [
+        "2025-06-18",
+        "2025-03-26"
+      ],
+      "command": "raben",
+      "args": [
+        "mcp",
+        "--workspace",
+        ".",
+        "--write-mode",
+        "review"
+      ]
+    }
+  }
 }

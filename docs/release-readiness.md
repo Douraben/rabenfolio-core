@@ -69,11 +69,11 @@ CI 中 [`.github/workflows/rust-ci.yml`](../.github/workflows/rust-ci.yml) 的 `
 
 ## 4. MCP Registry 上架检查单
 
-- **正式清单**：仓库根 [`server.json`](../server.json)（`name: "io.github.douraben/rabenfolio"`, `version: "0.1.0"`, 默认 `"--write-mode": "review"`, 支持 `2025-06-18` 与 `2025-03-26`）。
+- **正式清单**：仓库根 [`server.json`](../server.json)（`name: "io.github.Douraben/rabenfolio"`, `version: "0.1.0"`, 默认 `"--write-mode": "review"`, 支持 `2025-06-18` 与 `2025-03-26`）。
 - **自动校验**：`python3 -B scripts/verify_mcp_registry.py --raben-bin target/debug/raben`（核对必填字段、`Cargo.toml` 版本一致、默认 `review` 策略及 `raben --schema` 16 工具 / 27 错误码 / 7 警告码）。
 - **发布前人工项**：
   - [x] 完成 `crates.io` / GitHub Releases `v0.1.0` 资产发布与 `SHA256SUMS.txt` 校验和；
-  - [ ] 将 [`server.json`](../server.json) 升级为官方 `server.schema.json` 格式并提交至 MCP Registry；
+  - [x] 将 [`server.json`](../server.json) 升级为官方 `server.schema.json`（`2025-12-11`）格式并发布至 MCP Registry（`io.github.Douraben/rabenfolio@0.1.0` 已上线 `https://registry.modelcontextprotocol.io/v0/servers?search=rabenfolio`；`README.md` 已预置可见 `mcp-name: io.github.Douraben/rabenfolio`，供后续 `v0.1.1` 切换原生 `registryType: "cargo"`）；
   - [ ] 可选补充 Cursor 与 Gemini CLI 宿主（在配置认证密钥后）的 Layer 2 端到端记录。
 
 ---

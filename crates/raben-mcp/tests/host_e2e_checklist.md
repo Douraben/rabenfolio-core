@@ -11,7 +11,7 @@
 > Canonical manifest lives at repository root [`server.json`](../../../server.json) and is validated by [`scripts/verify_mcp_registry.py`](../../../scripts/verify_mcp_registry.py). Release steps are tracked in [`docs/release-readiness.md`](../../../docs/release-readiness.md).
 ```json
 {
-  "name": "io.github.douraben/rabenfolio",
+  "name": "io.github.Douraben/rabenfolio",
   "description": "Local-first AI-native office workbench MCP engine (Doc .md, Sheet .csv, Deck .html)",
   "version": "0.1.0",
   "repository": {
