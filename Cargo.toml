@@ -9,6 +9,9 @@ edition = "2024"
 rust-version = "1.98.0"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/Douraben/rabenfolio-core"
+readme = "README.md"
+keywords = ["mcp", "office", "markdown", "csv", "typst"]
+categories = ["command-line-utilities", "text-processing"]
 
 [workspace.dependencies]
 serde = { version = "1", features = ["derive"] }

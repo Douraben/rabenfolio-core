@@ -62,8 +62,8 @@ CI 中 [`.github/workflows/rust-ci.yml`](../.github/workflows/rust-ci.yml) 的 `
   - [x] 创建目标公开开源仓库 `Douraben/rabenfolio-core`；
   - [x] 配置专用 Ed25519 Deploy Key（`OPEN_CORE_MIRROR_SSH_KEY` Secret，仅限 `Douraben/rabenfolio-core` 单仓写入）；
   - [x] 将根 `Cargo.toml`、`server.json` 指向 `Douraben/rabenfolio-core` 并就绪 `.github/workflows/open-core-release.yml`；
-  - [x] 创建公开 `Douraben/homebrew-tap`（预置 `Formula/raben.rb`）并新增 [`scripts/render_homebrew_formula.py`](../scripts/render_homebrew_formula.py)（待 `v0.1.0` Release `SHA256SUMS.txt` 回填真实摘要）；
-  - [ ] 首次手动发布 `0.1.0` 至 `crates.io` 后绑定 Trusted Publishing（owner `Douraben` / repo `rabenfolio-core` / workflow `open-core-release.yml` / environment `crates-io`）。
+  - [x] 创建公开 `Douraben/homebrew-tap`（预置 `Formula/raben.rb`）并新增 [`scripts/render_homebrew_formula.py`](../scripts/render_homebrew_formula.py)（已回填 `v0.1.0` 真实 SHA-256，`5fb3005`）；
+  - [x] 发布 `0.1.0` 至 `crates.io`（`raben-core` / `raben-ipc` / `raben-mcp` / `raben-cli` 全部 `HTTP 200`）并在 `Douraben/rabenfolio-core` 启用 `crates-io` OIDC 环境与 `ENABLE_CRATES_IO_OIDC=true`。
 
 ---
 
@@ -72,8 +72,8 @@ CI 中 [`.github/workflows/rust-ci.yml`](../.github/workflows/rust-ci.yml) 的 `
 - **正式清单**：仓库根 [`server.json`](../server.json)（`name: "io.github.douraben/rabenfolio"`, `version: "0.1.0"`, 默认 `"--write-mode": "review"`, 支持 `2025-06-18` 与 `2025-03-26`）。
 - **自动校验**：`python3 -B scripts/verify_mcp_registry.py --raben-bin target/debug/raben`（核对必填字段、`Cargo.toml` 版本一致、默认 `review` 策略及 `raben --schema` 16 工具 / 27 错误码 / 7 警告码）。
 - **发布前人工项**：
-  - [ ] 完成 `crates.io` / GitHub Releases `v0.1.0` 二进制资产发布与 SHA-256 校验和；
-  - [ ] 提交 [`server.json`](../server.json) 至 MCP Registry 并完成官方目录索引验证；
+  - [x] 完成 `crates.io` / GitHub Releases `v0.1.0` 资产发布与 `SHA256SUMS.txt` 校验和；
+  - [ ] 将 [`server.json`](../server.json) 升级为官方 `server.schema.json` 格式并提交至 MCP Registry；
   - [ ] 可选补充 Cursor 与 Gemini CLI 宿主（在配置认证密钥后）的 Layer 2 端到端记录。
 
 ---
