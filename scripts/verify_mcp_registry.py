@@ -163,6 +163,24 @@ def main() -> int:
             f"server.json version ({manifest['version']}) != Cargo.toml workspace version ({ws_version})"
         )
 
+    if has_packages:
+        for idx, pkg in enumerate(packages):
+            if not isinstance(pkg, dict):
+                raise RuntimeError(f"server.json packages[{idx}] must be an object")
+            if pkg.get("version") != manifest["version"]:
+                raise RuntimeError(
+                    f"server.json packages[{idx}].version ({pkg.get('version')}) != server.json version ({manifest['version']})"
+                )
+            if not pkg.get("registryType") or not pkg.get("identifier"):
+                raise RuntimeError(
+                    f"server.json packages[{idx}] must declare non-empty 'registryType' and 'identifier'"
+                )
+            transport = pkg.get("transport")
+            if not isinstance(transport, dict) or not transport.get("type"):
+                raise RuntimeError(
+                    f"server.json packages[{idx}].transport must include non-empty 'type'"
+                )
+
     write_mode = validate_write_mode(manifest)
 
     default_bin = Path("target/debug") / ("raben.exe" if os.name == "nt" else "raben")
@@ -182,8 +200,8 @@ def main() -> int:
         tools_count = len(schema.get("tools", []))
         err_count = len(schema.get("error_codes", []))
         warn_count = len(schema.get("warning_codes", []))
-        if tools_count != 16:
-            raise RuntimeError(f"expected 16 MCP tools in --schema, got {tools_count}")
+        if tools_count != 17:
+            raise RuntimeError(f"expected 17 MCP tools in --schema, got {tools_count}")
         if err_count != 27:
             raise RuntimeError(f"expected 27 error_codes in --schema, got {err_count}")
         if warn_count != 7:

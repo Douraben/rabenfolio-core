@@ -446,6 +446,137 @@ pub fn compile_typst_to_pdf(
         })?
 }
 
+/// Self-contained SVG preview returned by `deck_render_preview` (Phase D / 17th read-only MCP tool).
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct TypstSvgPreviewResult {
+    pub svg: String,
+    pub page_index: usize,
+    pub page_count: usize,
+    pub elapsed_ms: f64,
+    pub renderer: String,
+}
+
+/// Render a single page of a workspace `.md`, `.csv`, or `.html` file as a self-contained SVG preview.
+///
+/// - `.md` / `.csv`: compiled via pure-Rust sandboxed `TypstWorld` + `typst-svg` (`renderer = "typst-svg"`).
+/// - `.html` Deck: sanitized via `strip_scripts_for_preview` into a zero-script SVG slide preview card
+///   (`renderer = "deck-sanitized-svg"`), keeping `raben-core` / `raben-mcp` decoupled from `apps/desktop`.
+pub fn render_workspace_preview_svg(
+    ws: &Workspace,
+    rel_path: &str,
+    page_index: usize,
+    theme: &str,
+) -> Result<TypstSvgPreviewResult, RabenError> {
+    let t0 = Instant::now();
+    let resolved = ws.resolve_read(rel_path)?;
+    let lower = rel_path.to_ascii_lowercase();
+
+    if lower.ends_with(".html") || lower.ends_with(".htm") {
+        let raw = std::fs::read_to_string(resolved.as_path()).map_err(|e| {
+            RabenError::new(
+                ErrorCode::ERR_FILE_NOT_FOUND,
+                format!("failed to read {rel_path}: {e}"),
+            )
+        })?;
+        let sanitized = strip_scripts_for_preview(&raw);
+        let section_re = Regex::new(r"(?is)<section\b[^>]*>.*?</section>").expect("valid regex");
+        let sections: Vec<&str> = section_re
+            .find_iter(&sanitized)
+            .map(|m| m.as_str())
+            .collect();
+        let page_count = sections.len().max(1);
+        let clamped = page_index.min(page_count - 1);
+        let snippet_src = sections.get(clamped).copied().unwrap_or(&sanitized);
+        let tag_re = Regex::new(r"(?s)<[^>]+>").expect("valid regex");
+        let plain = tag_re.replace_all(snippet_src, " ");
+        let summary_text: String = plain
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
+            .chars()
+            .take(180)
+            .collect();
+        let safe_title = rel_path
+            .replace('&', "&amp;")
+            .replace('<', "&lt;")
+            .replace('>', "&gt;");
+        let safe_body = summary_text
+            .replace('&', "&amp;")
+            .replace('<', "&lt;")
+            .replace('>', "&gt;");
+        let svg = format!(
+            r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="Deck slide preview"><rect width="960" height="540" fill="#fbf9f4" stroke="#1f4e79" stroke-width="2"/><text x="48" y="84" font-family="sans-serif" font-size="28" font-weight="700" fill="#162638">{safe_title} — Slide {slide_no}/{page_count}</text><text x="48" y="148" font-family="sans-serif" font-size="18" fill="#3a4c5e">{safe_body}</text></svg>"##,
+            slide_no = clamped + 1,
+        );
+        return Ok(TypstSvgPreviewResult {
+            svg,
+            page_index: clamped,
+            page_count,
+            elapsed_ms: t0.elapsed().as_secs_f64() * 1000.0,
+            renderer: "deck-sanitized-svg".to_string(),
+        });
+    }
+
+    let markup = if lower.ends_with(".csv") || lower.ends_with(".tsv") {
+        let bytes = std::fs::read(resolved.as_path()).map_err(|e| {
+            RabenError::new(
+                ErrorCode::ERR_FILE_NOT_FOUND,
+                format!("failed to read {rel_path}: {e}"),
+            )
+        })?;
+        let (decoded, _) = sniff_and_decode_csv(&bytes, &ws.config().locale)?;
+        let lines: Vec<&str> = decoded.lines().take(25).collect();
+        let escaped = escape_typst_text(&lines.join("\n"));
+        format!(
+            "#set page(paper: \"a4\", margin: 18mm)\n= {}\n\n```text\n{}\n```",
+            escape_typst_text(rel_path),
+            escaped
+        )
+    } else {
+        let md = std::fs::read_to_string(resolved.as_path()).map_err(|e| {
+            RabenError::new(
+                ErrorCode::ERR_FILE_NOT_FOUND,
+                format!("failed to read {rel_path}: {e}"),
+            )
+        })?;
+        let escaped = escape_typst_text(&md);
+        format!(
+            "#set page(paper: \"a4\", margin: 18mm)\n// theme: {}\n{}",
+            escape_typst_text(theme),
+            escaped
+        )
+    };
+
+    let root = ws.root().to_path_buf();
+    let build_date = resolve_build_date(true);
+    let world = SandboxedTypstWorld::new(&root, markup, &[], build_date)?;
+    let warned = typst::compile::<PagedDocument>(&world);
+    let violations = world.take_violations();
+    if !violations.is_empty() {
+        return Err(RabenError::new(
+            ErrorCode::ERR_TYPST_SANDBOX_VIOLATION,
+            violations.join("; "),
+        ));
+    }
+    let doc = warned.output.map_err(|errs| {
+        let msgs: Vec<String> = errs.iter().map(|e| e.message.to_string()).collect();
+        RabenError::new(
+            ErrorCode::ERR_TYPST_SANDBOX_VIOLATION,
+            format!("typst svg preview compile error: {}", msgs.join(" | ")),
+        )
+    })?;
+    let page_count = doc.pages().len().max(1);
+    let clamped = page_index.min(page_count - 1);
+    let svg = typst_svg::svg(&doc.pages()[clamped], &typst_svg::SvgOptions::default());
+    Ok(TypstSvgPreviewResult {
+        svg,
+        page_index: clamped,
+        page_count,
+        elapsed_ms: t0.elapsed().as_secs_f64() * 1000.0,
+        renderer: "typst-svg".to_string(),
+    })
+}
+
 /// Escape plain text so untrusted characters (`#`, `$`, `@`, `<`, `>`, `\`, `/`, etc.)
 /// can never inject Typst directives or open line/block comments.
 pub fn escape_typst_text(input: &str) -> String {

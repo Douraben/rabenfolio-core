@@ -12,7 +12,7 @@ categories.workspace = true
 exclude = ["../../assets/branding/**"]
 
 [dependencies]
-raben-core = { version = "0.1.0", path = "../raben-core", default-features = false }
+raben-core = { version = "0.1.1", path = "../raben-core", default-features = false }
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true

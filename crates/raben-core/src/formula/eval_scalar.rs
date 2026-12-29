@@ -20,6 +20,57 @@ pub const CORE_FUNCTIONS_21: [&str; 21] = [
     "IFERROR", "SUMIF", "COUNTIF", "VLOOKUP", "INDEX", "MATCH", "CONCAT", "LEN", "TRIM",
 ];
 
+/// All 47 Phase 2.1 scalar Excel functions (`CORE_FUNCTIONS_21` + 26 extended functions).
+pub const EXTENDED_FUNCTIONS_47: [&str; 47] = [
+    "SUM",
+    "AVERAGE",
+    "COUNT",
+    "COUNTA",
+    "MIN",
+    "MAX",
+    "ROUND",
+    "ABS",
+    "IF",
+    "AND",
+    "OR",
+    "NOT",
+    "IFERROR",
+    "SUMIF",
+    "COUNTIF",
+    "VLOOKUP",
+    "INDEX",
+    "MATCH",
+    "CONCAT",
+    "LEN",
+    "TRIM",
+    "ROUNDUP",
+    "ROUNDDOWN",
+    "INT",
+    "MOD",
+    "POWER",
+    "SQRT",
+    "SIGN",
+    "PRODUCT",
+    "IFS",
+    "IFNA",
+    "XOR",
+    "ISBLANK",
+    "ISNUMBER",
+    "ISERROR",
+    "SUMIFS",
+    "COUNTIFS",
+    "AVERAGEIF",
+    "LEFT",
+    "RIGHT",
+    "MID",
+    "LOWER",
+    "UPPER",
+    "SUBSTITUTE",
+    "FIND",
+    "TEXTJOIN",
+    "XLOOKUP",
+];
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum CellVal {
     Empty,
@@ -2189,6 +2240,1072 @@ fn eval_func(
                 return Ok(frozen.clone());
             }
             Ok(CellVal::Text(ctx.clock.now_iso.clone()))
+        }
+        "ROUNDUP" | "ROUNDDOWN" => {
+            if args.len() != 2 {
+                return Ok(CellVal::Error("#VALUE!".to_string()));
+            }
+            let n = match eval_expr(
+                &args[0],
+                sheet_scope,
+                grid,
+                cell_formulas,
+                external_sheets,
+                ctx,
+                visiting,
+                memo,
+            )?
+            .as_number()
+            {
+                Ok(v) => v,
+                Err(e) => return Ok(CellVal::Error(e)),
+            };
+            let d = match eval_expr(
+                &args[1],
+                sheet_scope,
+                grid,
+                cell_formulas,
+                external_sheets,
+                ctx,
+                visiting,
+                memo,
+            )?
+            .as_number()
+            {
+                Ok(v) => v.trunc() as i32,
+                Err(e) => return Ok(CellVal::Error(e)),
+            };
+            let factor = 10_f64.powi(d);
+            let scaled = n * factor;
+            let rounded = if name == "ROUNDUP" {
+                if scaled >= 0.0 {
+                    scaled.ceil()
+                } else {
+                    scaled.floor()
+                }
+            } else {
+                scaled.trunc()
+            };
+            Ok(CellVal::num(rounded / factor))
+        }
+        "INT" => {
+            if args.len() != 1 {
+                return Ok(CellVal::Error("#VALUE!".to_string()));
+            }
+            match eval_expr(
+                &args[0],
+                sheet_scope,
+                grid,
+                cell_formulas,
+                external_sheets,
+                ctx,
+                visiting,
+                memo,
+            )?
+            .as_number()
+            {
+                Ok(n) => Ok(CellVal::num(n.floor())),
+                Err(e) => Ok(CellVal::Error(e)),
+            }
+        }
+        "MOD" => {
+            if args.len() != 2 {
+                return Ok(CellVal::Error("#VALUE!".to_string()));
+            }
+            let n = match eval_expr(
+                &args[0],
+                sheet_scope,
+                grid,
+                cell_formulas,
+                external_sheets,
+                ctx,
+                visiting,
+                memo,
+            )?
+            .as_number()
+            {
+                Ok(v) => v,
+                Err(e) => return Ok(CellVal::Error(e)),
+            };
+            let d = match eval_expr(
+                &args[1],
+                sheet_scope,
+                grid,
+                cell_formulas,
+                external_sheets,
+                ctx,
+                visiting,
+                memo,
+            )?
+            .as_number()
+            {
+                Ok(v) => v,
+                Err(e) => return Ok(CellVal::Error(e)),
+            };
+            if d == 0.0 {
+                return Ok(CellVal::Error("#DIV/0!".to_string()));
+            }
+            // Excel MOD(n, d) = n - d * INT(n / d)
+            Ok(CellVal::num(n - d * (n / d).floor()))
+        }
+        "POWER" => {
+            if args.len() != 2 {
+                return Ok(CellVal::Error("#VALUE!".to_string()));
+            }
+            let base = match eval_expr(
+                &args[0],
+                sheet_scope,
+                grid,
+                cell_formulas,
+                external_sheets,
+                ctx,
+                visiting,
+                memo,
+            )?
+            .as_number()
+            {
+                Ok(v) => v,
+                Err(e) => return Ok(CellVal::Error(e)),
+            };
+            let exp = match eval_expr(
+                &args[1],
+                sheet_scope,
+                grid,
+                cell_formulas,
+                external_sheets,
+                ctx,
+                visiting,
+                memo,
+            )?
+            .as_number()
+            {
+                Ok(v) => v,
+                Err(e) => return Ok(CellVal::Error(e)),
+            };
+            if base == 0.0 && exp < 0.0 {
+                Ok(CellVal::Error("#DIV/0!".to_string()))
+            } else {
+                Ok(CellVal::num(base.powf(exp)))
+            }
+        }
+        "SQRT" => {
+            if args.len() != 1 {
+                return Ok(CellVal::Error("#VALUE!".to_string()));
+            }
+            match eval_expr(
+                &args[0],
+                sheet_scope,
+                grid,
+                cell_formulas,
+                external_sheets,
+                ctx,
+                visiting,
+                memo,
+            )?
+            .as_number()
+            {
+                Ok(n) if n < 0.0 => Ok(CellVal::Error("#NUM!".to_string())),
+                Ok(n) => Ok(CellVal::num(n.sqrt())),
+                Err(e) => Ok(CellVal::Error(e)),
+            }
+        }
+        "SIGN" => {
+            if args.len() != 1 {
+                return Ok(CellVal::Error("#VALUE!".to_string()));
+            }
+            match eval_expr(
+                &args[0],
+                sheet_scope,
+                grid,
+                cell_formulas,
+                external_sheets,
+                ctx,
+                visiting,
+                memo,
+            )?
+            .as_number()
+            {
+                Ok(n) => Ok(CellVal::num(if n > 0.0 {
+                    1.0
+                } else if n < 0.0 {
+                    -1.0
+                } else {
+                    0.0
+                })),
+                Err(e) => Ok(CellVal::Error(e)),
+            }
+        }
+        "PRODUCT" => Ok(
+            match collect_numeric_args(
+                args,
+                sheet_scope,
+                grid,
+                cell_formulas,
+                external_sheets,
+                ctx,
+                visiting,
+                memo,
+                false,
+                false,
+            )? {
+                Ok(nums) => {
+                    if nums.is_empty() {
+                        CellVal::num(0.0)
+                    } else {
+                        CellVal::num(nums.into_iter().product::<f64>())
+                    }
+                }
+                Err(e) => CellVal::Error(e),
+            },
+        ),
+        "IFS" => {
+            if args.len() < 2 || !args.len().is_multiple_of(2) {
+                return Ok(CellVal::Error("#VALUE!".to_string()));
+            }
+            for pair in args.as_chunks::<2>().0 {
+                let cond = eval_expr(
+                    &pair[0],
+                    sheet_scope,
+                    grid,
+                    cell_formulas,
+                    external_sheets,
+                    ctx,
+                    visiting,
+                    memo,
+                )?;
+                match cond.as_bool() {
+                    Ok(true) => {
+                        return eval_expr(
+                            &pair[1],
+                            sheet_scope,
+                            grid,
+                            cell_formulas,
+                            external_sheets,
+                            ctx,
+                            visiting,
+                            memo,
+                        );
+                    }
+                    Ok(false) => {}
+                    Err(e) => return Ok(CellVal::Error(e)),
+                }
+            }
+            Ok(CellVal::Error("#N/A".to_string()))
+        }
+        "IFNA" => {
+            if args.len() != 2 {
+                return Ok(CellVal::Error("#VALUE!".to_string()));
+            }
+            let primary = eval_expr(
+                &args[0],
+                sheet_scope,
+                grid,
+                cell_formulas,
+                external_sheets,
+                ctx,
+                visiting,
+                memo,
+            )?;
+            if matches!(&primary, CellVal::Error(e) if e == "#N/A") {
+                eval_expr(
+                    &args[1],
+                    sheet_scope,
+                    grid,
+                    cell_formulas,
+                    external_sheets,
+                    ctx,
+                    visiting,
+                    memo,
+                )
+            } else {
+                Ok(primary)
+            }
+        }
+        "XOR" => {
+            if args.is_empty() {
+                return Ok(CellVal::Error("#VALUE!".to_string()));
+            }
+            let mut true_count = 0usize;
+            let mut any_bool = false;
+            for arg in args {
+                match arg {
+                    Expr::Range(s, e) => {
+                        for v in eval_range_2d(
+                            s,
+                            e,
+                            sheet_scope,
+                            grid,
+                            cell_formulas,
+                            external_sheets,
+                            ctx,
+                            visiting,
+                            memo,
+                        )?
+                        .into_iter()
+                        .flatten()
+                        {
+                            match v {
+                                CellVal::Bool(b) => {
+                                    any_bool = true;
+                                    if b {
+                                        true_count += 1;
+                                    }
+                                }
+                                CellVal::Number(n) => {
+                                    any_bool = true;
+                                    if n != 0.0 {
+                                        true_count += 1;
+                                    }
+                                }
+                                CellVal::Error(e) => return Ok(CellVal::Error(e)),
+                                _ => {}
+                            }
+                        }
+                    }
+                    other => {
+                        let v = eval_expr(
+                            other,
+                            sheet_scope,
+                            grid,
+                            cell_formulas,
+                            external_sheets,
+                            ctx,
+                            visiting,
+                            memo,
+                        )?;
+                        match v.as_bool() {
+                            Ok(b) => {
+                                any_bool = true;
+                                if b {
+                                    true_count += 1;
+                                }
+                            }
+                            Err(e) => return Ok(CellVal::Error(e)),
+                        }
+                    }
+                }
+            }
+            if !any_bool {
+                Ok(CellVal::Error("#VALUE!".to_string()))
+            } else {
+                Ok(CellVal::Bool(true_count % 2 == 1))
+            }
+        }
+        "ISBLANK" => {
+            if args.len() != 1 {
+                return Ok(CellVal::Error("#VALUE!".to_string()));
+            }
+            let v = eval_expr(
+                &args[0],
+                sheet_scope,
+                grid,
+                cell_formulas,
+                external_sheets,
+                ctx,
+                visiting,
+                memo,
+            )?;
+            Ok(CellVal::Bool(matches!(v, CellVal::Empty)))
+        }
+        "ISNUMBER" => {
+            if args.len() != 1 {
+                return Ok(CellVal::Error("#VALUE!".to_string()));
+            }
+            let v = eval_expr(
+                &args[0],
+                sheet_scope,
+                grid,
+                cell_formulas,
+                external_sheets,
+                ctx,
+                visiting,
+                memo,
+            )?;
+            Ok(CellVal::Bool(matches!(v, CellVal::Number(_))))
+        }
+        "ISERROR" => {
+            if args.len() != 1 {
+                return Ok(CellVal::Error("#VALUE!".to_string()));
+            }
+            let v = eval_expr(
+                &args[0],
+                sheet_scope,
+                grid,
+                cell_formulas,
+                external_sheets,
+                ctx,
+                visiting,
+                memo,
+            )?;
+            Ok(CellVal::Bool(matches!(v, CellVal::Error(_))))
+        }
+        "AVERAGEIF" => {
+            if args.len() != 2 && args.len() != 3 {
+                return Ok(CellVal::Error("#VALUE!".to_string()));
+            }
+            let crit_range = match &args[0] {
+                Expr::Range(s, e) => eval_range_2d(
+                    s,
+                    e,
+                    sheet_scope,
+                    grid,
+                    cell_formulas,
+                    external_sheets,
+                    ctx,
+                    visiting,
+                    memo,
+                )?,
+                _ => return Ok(CellVal::Error("#VALUE!".to_string())),
+            };
+            let criteria = eval_expr(
+                &args[1],
+                sheet_scope,
+                grid,
+                cell_formulas,
+                external_sheets,
+                ctx,
+                visiting,
+                memo,
+            )?;
+            let avg_range = if args.len() == 3 {
+                match &args[2] {
+                    Expr::Range(s, e) => eval_range_2d(
+                        s,
+                        e,
+                        sheet_scope,
+                        grid,
+                        cell_formulas,
+                        external_sheets,
+                        ctx,
+                        visiting,
+                        memo,
+                    )?,
+                    _ => return Ok(CellVal::Error("#VALUE!".to_string())),
+                }
+            } else {
+                crit_range.clone()
+            };
+            let mut sum = 0.0;
+            let mut count = 0usize;
+            for (r, row) in crit_range.iter().enumerate() {
+                for (c, cell) in row.iter().enumerate() {
+                    if matches_criteria(cell, &criteria)
+                        && let Some(CellVal::Number(n)) = avg_range.get(r).and_then(|ar| ar.get(c))
+                    {
+                        sum += *n;
+                        count += 1;
+                    }
+                }
+            }
+            if count == 0 {
+                Ok(CellVal::Error("#DIV/0!".to_string()))
+            } else {
+                Ok(CellVal::num(sum / count as f64))
+            }
+        }
+        "SUMIFS" => {
+            if args.len() < 3 || args.len().is_multiple_of(2) {
+                return Ok(CellVal::Error("#VALUE!".to_string()));
+            }
+            let sum_range = match &args[0] {
+                Expr::Range(s, e) => eval_range_2d(
+                    s,
+                    e,
+                    sheet_scope,
+                    grid,
+                    cell_formulas,
+                    external_sheets,
+                    ctx,
+                    visiting,
+                    memo,
+                )?,
+                _ => return Ok(CellVal::Error("#VALUE!".to_string())),
+            };
+            let rows = sum_range.len();
+            let cols = sum_range.first().map(Vec::len).unwrap_or(0);
+            let mut pairs = Vec::new();
+            for pair in args[1..].as_chunks::<2>().0 {
+                let cr = match &pair[0] {
+                    Expr::Range(s, e) => eval_range_2d(
+                        s,
+                        e,
+                        sheet_scope,
+                        grid,
+                        cell_formulas,
+                        external_sheets,
+                        ctx,
+                        visiting,
+                        memo,
+                    )?,
+                    _ => return Ok(CellVal::Error("#VALUE!".to_string())),
+                };
+                if cr.len() != rows || cr.first().map(Vec::len).unwrap_or(0) != cols {
+                    return Ok(CellVal::Error("#VALUE!".to_string()));
+                }
+                let crit = eval_expr(
+                    &pair[1],
+                    sheet_scope,
+                    grid,
+                    cell_formulas,
+                    external_sheets,
+                    ctx,
+                    visiting,
+                    memo,
+                )?;
+                pairs.push((cr, crit));
+            }
+            let mut total = 0.0;
+            for (r, row) in sum_range.iter().enumerate() {
+                for (c, cell) in row.iter().enumerate() {
+                    if pairs
+                        .iter()
+                        .all(|(cr, crit)| matches_criteria(&cr[r][c], crit))
+                        && let CellVal::Number(n) = cell
+                    {
+                        total += *n;
+                    }
+                }
+            }
+            Ok(CellVal::num(total))
+        }
+        "COUNTIFS" => {
+            if args.len() < 2 || !args.len().is_multiple_of(2) {
+                return Ok(CellVal::Error("#VALUE!".to_string()));
+            }
+            let mut pairs = Vec::new();
+            let mut shape: Option<(usize, usize)> = None;
+            for pair in args.as_chunks::<2>().0 {
+                let cr = match &pair[0] {
+                    Expr::Range(s, e) => eval_range_2d(
+                        s,
+                        e,
+                        sheet_scope,
+                        grid,
+                        cell_formulas,
+                        external_sheets,
+                        ctx,
+                        visiting,
+                        memo,
+                    )?,
+                    _ => return Ok(CellVal::Error("#VALUE!".to_string())),
+                };
+                let dims = (cr.len(), cr.first().map(Vec::len).unwrap_or(0));
+                if let Some(prev) = shape {
+                    if prev != dims {
+                        return Ok(CellVal::Error("#VALUE!".to_string()));
+                    }
+                } else {
+                    shape = Some(dims);
+                }
+                let crit = eval_expr(
+                    &pair[1],
+                    sheet_scope,
+                    grid,
+                    cell_formulas,
+                    external_sheets,
+                    ctx,
+                    visiting,
+                    memo,
+                )?;
+                pairs.push((cr, crit));
+            }
+            let (rows, cols) = shape.unwrap_or((0, 0));
+            let mut count = 0usize;
+            for r in 0..rows {
+                for c in 0..cols {
+                    if pairs
+                        .iter()
+                        .all(|(cr, crit)| matches_criteria(&cr[r][c], crit))
+                    {
+                        count += 1;
+                    }
+                }
+            }
+            Ok(CellVal::num(count as f64))
+        }
+        "LEFT" | "RIGHT" => {
+            if args.is_empty() || args.len() > 2 {
+                return Ok(CellVal::Error("#VALUE!".to_string()));
+            }
+            let v = eval_expr(
+                &args[0],
+                sheet_scope,
+                grid,
+                cell_formulas,
+                external_sheets,
+                ctx,
+                visiting,
+                memo,
+            )?;
+            if let CellVal::Error(e) = v {
+                return Ok(CellVal::Error(e));
+            }
+            let n = if args.len() == 2 {
+                match eval_expr(
+                    &args[1],
+                    sheet_scope,
+                    grid,
+                    cell_formulas,
+                    external_sheets,
+                    ctx,
+                    visiting,
+                    memo,
+                )?
+                .as_number()
+                {
+                    Ok(k) if k < 0.0 => return Ok(CellVal::Error("#VALUE!".to_string())),
+                    Ok(k) => k.trunc() as usize,
+                    Err(e) => return Ok(CellVal::Error(e)),
+                }
+            } else {
+                1
+            };
+            let chars: Vec<char> = v.to_display_string().chars().collect();
+            let out: String = if name == "LEFT" {
+                chars.into_iter().take(n).collect()
+            } else {
+                let start = chars.len().saturating_sub(n);
+                chars.into_iter().skip(start).collect()
+            };
+            Ok(CellVal::Text(out))
+        }
+        "MID" => {
+            if args.len() != 3 {
+                return Ok(CellVal::Error("#VALUE!".to_string()));
+            }
+            let v = eval_expr(
+                &args[0],
+                sheet_scope,
+                grid,
+                cell_formulas,
+                external_sheets,
+                ctx,
+                visiting,
+                memo,
+            )?;
+            if let CellVal::Error(e) = v {
+                return Ok(CellVal::Error(e));
+            }
+            let start_num = match eval_expr(
+                &args[1],
+                sheet_scope,
+                grid,
+                cell_formulas,
+                external_sheets,
+                ctx,
+                visiting,
+                memo,
+            )?
+            .as_number()
+            {
+                Ok(k) if k < 1.0 => return Ok(CellVal::Error("#VALUE!".to_string())),
+                Ok(k) => (k.trunc() as usize) - 1,
+                Err(e) => return Ok(CellVal::Error(e)),
+            };
+            let num_chars = match eval_expr(
+                &args[2],
+                sheet_scope,
+                grid,
+                cell_formulas,
+                external_sheets,
+                ctx,
+                visiting,
+                memo,
+            )?
+            .as_number()
+            {
+                Ok(k) if k < 0.0 => return Ok(CellVal::Error("#VALUE!".to_string())),
+                Ok(k) => k.trunc() as usize,
+                Err(e) => return Ok(CellVal::Error(e)),
+            };
+            let out: String = v
+                .to_display_string()
+                .chars()
+                .skip(start_num)
+                .take(num_chars)
+                .collect();
+            Ok(CellVal::Text(out))
+        }
+        "LOWER" | "UPPER" => {
+            if args.len() != 1 {
+                return Ok(CellVal::Error("#VALUE!".to_string()));
+            }
+            let v = eval_expr(
+                &args[0],
+                sheet_scope,
+                grid,
+                cell_formulas,
+                external_sheets,
+                ctx,
+                visiting,
+                memo,
+            )?;
+            if let CellVal::Error(e) = v {
+                return Ok(CellVal::Error(e));
+            }
+            let s = v.to_display_string();
+            Ok(CellVal::Text(if name == "LOWER" {
+                s.to_lowercase()
+            } else {
+                s.to_uppercase()
+            }))
+        }
+        "SUBSTITUTE" => {
+            if args.len() != 3 && args.len() != 4 {
+                return Ok(CellVal::Error("#VALUE!".to_string()));
+            }
+            let text_v = eval_expr(
+                &args[0],
+                sheet_scope,
+                grid,
+                cell_formulas,
+                external_sheets,
+                ctx,
+                visiting,
+                memo,
+            )?;
+            let old_v = eval_expr(
+                &args[1],
+                sheet_scope,
+                grid,
+                cell_formulas,
+                external_sheets,
+                ctx,
+                visiting,
+                memo,
+            )?;
+            let new_v = eval_expr(
+                &args[2],
+                sheet_scope,
+                grid,
+                cell_formulas,
+                external_sheets,
+                ctx,
+                visiting,
+                memo,
+            )?;
+            for v in [&text_v, &old_v, &new_v] {
+                if let CellVal::Error(e) = v {
+                    return Ok(CellVal::Error(e.clone()));
+                }
+            }
+            let text = text_v.to_display_string();
+            let old = old_v.to_display_string();
+            let new = new_v.to_display_string();
+            if old.is_empty() {
+                return Ok(CellVal::Text(text));
+            }
+            if args.len() == 3 {
+                return Ok(CellVal::Text(text.replace(&old, &new)));
+            }
+            let inst = match eval_expr(
+                &args[3],
+                sheet_scope,
+                grid,
+                cell_formulas,
+                external_sheets,
+                ctx,
+                visiting,
+                memo,
+            )?
+            .as_number()
+            {
+                Ok(k) if k < 1.0 => return Ok(CellVal::Error("#VALUE!".to_string())),
+                Ok(k) => k.trunc() as usize,
+                Err(e) => return Ok(CellVal::Error(e)),
+            };
+            let mut out = String::with_capacity(text.len());
+            let mut rest = text.as_str();
+            let mut seen = 0usize;
+            while let Some(idx) = rest.find(&old) {
+                seen += 1;
+                out.push_str(&rest[..idx]);
+                if seen == inst {
+                    out.push_str(&new);
+                    out.push_str(&rest[idx + old.len()..]);
+                    return Ok(CellVal::Text(out));
+                }
+                out.push_str(&old);
+                rest = &rest[idx + old.len()..];
+            }
+            out.push_str(rest);
+            Ok(CellVal::Text(out))
+        }
+        "FIND" => {
+            if args.len() != 2 && args.len() != 3 {
+                return Ok(CellVal::Error("#VALUE!".to_string()));
+            }
+            let find_v = eval_expr(
+                &args[0],
+                sheet_scope,
+                grid,
+                cell_formulas,
+                external_sheets,
+                ctx,
+                visiting,
+                memo,
+            )?;
+            let within_v = eval_expr(
+                &args[1],
+                sheet_scope,
+                grid,
+                cell_formulas,
+                external_sheets,
+                ctx,
+                visiting,
+                memo,
+            )?;
+            if let CellVal::Error(e) = find_v {
+                return Ok(CellVal::Error(e));
+            }
+            if let CellVal::Error(e) = within_v {
+                return Ok(CellVal::Error(e));
+            }
+            let start = if args.len() == 3 {
+                match eval_expr(
+                    &args[2],
+                    sheet_scope,
+                    grid,
+                    cell_formulas,
+                    external_sheets,
+                    ctx,
+                    visiting,
+                    memo,
+                )?
+                .as_number()
+                {
+                    Ok(k) if k < 1.0 => return Ok(CellVal::Error("#VALUE!".to_string())),
+                    Ok(k) => (k.trunc() as usize) - 1,
+                    Err(e) => return Ok(CellVal::Error(e)),
+                }
+            } else {
+                0
+            };
+            let needle = find_v.to_display_string();
+            let hay = within_v.to_display_string();
+            let hay_chars: Vec<char> = hay.chars().collect();
+            if start > hay_chars.len() {
+                return Ok(CellVal::Error("#VALUE!".to_string()));
+            }
+            let tail: String = hay_chars[start..].iter().collect();
+            match tail.find(&needle) {
+                Some(byte_idx) => {
+                    let char_offset = tail[..byte_idx].chars().count();
+                    Ok(CellVal::num((start + char_offset + 1) as f64))
+                }
+                None => Ok(CellVal::Error("#VALUE!".to_string())),
+            }
+        }
+        "TEXTJOIN" => {
+            if args.len() < 3 {
+                return Ok(CellVal::Error("#VALUE!".to_string()));
+            }
+            let delim_v = eval_expr(
+                &args[0],
+                sheet_scope,
+                grid,
+                cell_formulas,
+                external_sheets,
+                ctx,
+                visiting,
+                memo,
+            )?;
+            if let CellVal::Error(e) = delim_v {
+                return Ok(CellVal::Error(e));
+            }
+            let delim = delim_v.to_display_string();
+            let ignore_empty = match eval_expr(
+                &args[1],
+                sheet_scope,
+                grid,
+                cell_formulas,
+                external_sheets,
+                ctx,
+                visiting,
+                memo,
+            )?
+            .as_bool()
+            {
+                Ok(b) => b,
+                Err(e) => return Ok(CellVal::Error(e)),
+            };
+            let mut parts = Vec::new();
+            for arg in &args[2..] {
+                match arg {
+                    Expr::Range(s, e) => {
+                        for v in eval_range_2d(
+                            s,
+                            e,
+                            sheet_scope,
+                            grid,
+                            cell_formulas,
+                            external_sheets,
+                            ctx,
+                            visiting,
+                            memo,
+                        )?
+                        .into_iter()
+                        .flatten()
+                        {
+                            if let CellVal::Error(err) = v {
+                                return Ok(CellVal::Error(err));
+                            }
+                            let s = v.to_display_string();
+                            if !ignore_empty || !s.is_empty() {
+                                parts.push(s);
+                            }
+                        }
+                    }
+                    other => {
+                        let v = eval_expr(
+                            other,
+                            sheet_scope,
+                            grid,
+                            cell_formulas,
+                            external_sheets,
+                            ctx,
+                            visiting,
+                            memo,
+                        )?;
+                        if let CellVal::Error(err) = v {
+                            return Ok(CellVal::Error(err));
+                        }
+                        let s = v.to_display_string();
+                        if !ignore_empty || !s.is_empty() {
+                            parts.push(s);
+                        }
+                    }
+                }
+            }
+            Ok(CellVal::Text(parts.join(&delim)))
+        }
+        "XLOOKUP" => {
+            if args.len() < 3 || args.len() > 5 {
+                return Ok(CellVal::Error("#VALUE!".to_string()));
+            }
+            let key = eval_expr(
+                &args[0],
+                sheet_scope,
+                grid,
+                cell_formulas,
+                external_sheets,
+                ctx,
+                visiting,
+                memo,
+            )?;
+            if let CellVal::Error(e) = key {
+                return Ok(CellVal::Error(e));
+            }
+            let lookup_arr = match &args[1] {
+                Expr::Range(s, e) => eval_range_2d(
+                    s,
+                    e,
+                    sheet_scope,
+                    grid,
+                    cell_formulas,
+                    external_sheets,
+                    ctx,
+                    visiting,
+                    memo,
+                )?
+                .into_iter()
+                .flatten()
+                .collect::<Vec<_>>(),
+                _ => return Ok(CellVal::Error("#VALUE!".to_string())),
+            };
+            let return_arr = match &args[2] {
+                Expr::Range(s, e) => eval_range_2d(
+                    s,
+                    e,
+                    sheet_scope,
+                    grid,
+                    cell_formulas,
+                    external_sheets,
+                    ctx,
+                    visiting,
+                    memo,
+                )?
+                .into_iter()
+                .flatten()
+                .collect::<Vec<_>>(),
+                _ => return Ok(CellVal::Error("#VALUE!".to_string())),
+            };
+            if lookup_arr.len() != return_arr.len() {
+                return Ok(CellVal::Error("#VALUE!".to_string()));
+            }
+            let match_mode = if args.len() == 5 && !matches!(args[4], Expr::EmptyArg) {
+                match eval_expr(
+                    &args[4],
+                    sheet_scope,
+                    grid,
+                    cell_formulas,
+                    external_sheets,
+                    ctx,
+                    visiting,
+                    memo,
+                )?
+                .as_number()
+                {
+                    Ok(k) => k.trunc() as i32,
+                    Err(e) => return Ok(CellVal::Error(e)),
+                }
+            } else {
+                0
+            };
+            let found_idx = match match_mode {
+                0 => lookup_arr.iter().position(|c| values_equal_lookup(c, &key)),
+                2 => {
+                    let pat = key.to_display_string();
+                    lookup_arr
+                        .iter()
+                        .position(|c| wildcard_match_ci(&pat, &c.to_display_string()))
+                }
+                -1 => {
+                    let mut best: Option<(usize, &CellVal)> = None;
+                    for (i, c) in lookup_arr.iter().enumerate() {
+                        if let Ok(ord) = excel_compare(c, &key)
+                            && ord != Ordering::Greater
+                            && best.is_none_or(|(_, prev)| {
+                                excel_compare(c, prev).is_ok_and(|o| o == Ordering::Greater)
+                            })
+                        {
+                            best = Some((i, c));
+                        }
+                    }
+                    best.map(|(i, _)| i)
+                }
+                1 => {
+                    let mut best: Option<(usize, &CellVal)> = None;
+                    for (i, c) in lookup_arr.iter().enumerate() {
+                        if let Ok(ord) = excel_compare(c, &key)
+                            && ord != Ordering::Less
+                            && best.is_none_or(|(_, prev)| {
+                                excel_compare(c, prev).is_ok_and(|o| o == Ordering::Less)
+                            })
+                        {
+                            best = Some((i, c));
+                        }
+                    }
+                    best.map(|(i, _)| i)
+                }
+                _ => return Ok(CellVal::Error("#VALUE!".to_string())),
+            };
+            if let Some(idx) = found_idx {
+                Ok(return_arr[idx].clone())
+            } else if args.len() >= 4 && !matches!(args[3], Expr::EmptyArg) {
+                eval_expr(
+                    &args[3],
+                    sheet_scope,
+                    grid,
+                    cell_formulas,
+                    external_sheets,
+                    ctx,
+                    visiting,
+                    memo,
+                )
+            } else {
+                Ok(CellVal::Error("#N/A".to_string()))
+            }
         }
         other => Err(RabenError::new(
             ErrorCode::ERR_FORMULA_SYNTAX,

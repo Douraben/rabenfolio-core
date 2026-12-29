@@ -17,7 +17,7 @@ pub use cascade::{
     DriftReport, WorkbookCascade, eval_volatile_cell, relocate_anchors,
 };
 pub use eval_scalar::{
-    CORE_FUNCTIONS_21, CellVal, EvalClock, EvalContext, SheetGrid, eval_all_cell_formulas,
-    eval_scalar_formula, eval_scalar_formula_with_context, format_number_excel,
-    normalize_15_sig_digits, round_half_away_from_zero,
+    CORE_FUNCTIONS_21, CellVal, EXTENDED_FUNCTIONS_47, EvalClock, EvalContext, SheetGrid,
+    eval_all_cell_formulas, eval_scalar_formula, eval_scalar_formula_with_context,
+    format_number_excel, normalize_15_sig_digits, round_half_away_from_zero,
 };

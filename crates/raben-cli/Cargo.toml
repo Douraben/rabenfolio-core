@@ -16,9 +16,9 @@ name = "raben"
 path = "src/main.rs"
 
 [dependencies]
-raben-core = { version = "0.1.0", path = "../raben-core" }
-raben-ipc = { version = "0.1.0", path = "../raben-ipc" }
-raben-mcp = { version = "0.1.0", path = "../raben-mcp" }
+raben-core = { version = "0.1.1", path = "../raben-core" }
+raben-ipc = { version = "0.1.1", path = "../raben-ipc" }
+raben-mcp = { version = "0.1.1", path = "../raben-mcp" }
 serde.workspace = true
 serde_json.workspace = true
 clap = { version = "4", features = ["derive"] }

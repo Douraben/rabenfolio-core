@@ -23,7 +23,8 @@ pub use raben_view::{
 };
 pub use typst_pdf::{
     DEFAULT_TYPST_MAX_PAGES, DEFAULT_TYPST_TIMEOUT_MS, SandboxedTypstWorld, TypstExportOptions,
-    TypstPdfResult, compile_typst_to_pdf, csv_to_typst_pdf, csv_to_typst_pdf_with_providers,
-    deck_html_to_pdf_sandboxed, escape_typst_text, find_headless_chromium, latex_to_typst_math,
-    md_to_typst_pdf, md_to_typst_pdf_with_providers,
+    TypstPdfResult, TypstSvgPreviewResult, compile_typst_to_pdf, csv_to_typst_pdf,
+    csv_to_typst_pdf_with_providers, deck_html_to_pdf_sandboxed, escape_typst_text,
+    find_headless_chromium, latex_to_typst_math, md_to_typst_pdf, md_to_typst_pdf_with_providers,
+    render_workspace_preview_svg,
 };

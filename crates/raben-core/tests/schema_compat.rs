@@ -30,16 +30,16 @@ fn error_and_warning_code_counts_match_contract_02() {
 }
 
 #[test]
-fn tool_registry_exposes_16_tools_and_respects_policy() {
+fn tool_registry_exposes_17_tools_and_respects_policy() {
     let reg = ToolRegistry::builtin();
-    assert_eq!(reg.all().len(), 16);
+    assert_eq!(reg.all().len(), 17);
 
     let readonly_tools = reg.tools_for_policy(true, false);
     assert!(readonly_tools.iter().all(|t| !t.is_write));
-    assert_eq!(readonly_tools.len(), 9);
+    assert_eq!(readonly_tools.len(), 10);
 
     let auto_tools = reg.tools_for_policy(false, true);
-    assert_eq!(auto_tools.len(), 16);
+    assert_eq!(auto_tools.len(), 17);
     assert!(
         auto_tools
             .iter()
@@ -48,7 +48,7 @@ fn tool_registry_exposes_16_tools_and_respects_policy() {
     );
 
     let schema = reg.export_cli_schema(None);
-    assert_eq!(schema["tools"].as_array().unwrap().len(), 16);
+    assert_eq!(schema["tools"].as_array().unwrap().len(), 17);
     assert_eq!(schema["error_codes"].as_array().unwrap().len(), 27);
     assert_eq!(schema["warning_codes"].as_array().unwrap().len(), 7);
 }

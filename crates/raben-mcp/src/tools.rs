@@ -964,6 +964,26 @@ pub fn call_tool(server: &mut McpServer, name: &str, args: &Value) -> Result<Val
                 "warnings": res.warnings,
             }))
         }
+        "deck_render_preview" => {
+            let path = require_str(args, "path")?;
+            let page_index = args.get("page_index").and_then(Value::as_u64).unwrap_or(0) as usize;
+            let theme = args
+                .get("theme")
+                .and_then(Value::as_str)
+                .unwrap_or("lapis-sand");
+            let preview = raben_core::pipeline::render_workspace_preview_svg(
+                &server.ws, path, page_index, theme,
+            )?;
+            Ok(json!({
+                "ok": true,
+                "path": path,
+                "page_index": preview.page_index,
+                "page_count": preview.page_count,
+                "renderer": preview.renderer,
+                "elapsed_ms": preview.elapsed_ms,
+                "svg": preview.svg,
+            }))
+        }
         "changeset_get_status" => {
             let cs_id = require_str(args, "changeset_id")?;
             let cs = server.changesets.get_status(cs_id)?;

@@ -55,7 +55,7 @@ enum Commands {
         #[command(subcommand)]
         action: CsvAction,
     },
-    /// Convert .xlsx <-> .csv (with formula extraction, quarantine, and round-trip).
+    /// Convert .xlsx <-> .csv (with formula extraction) or .docx <-> .md (with Tibetan complex-script support).
     Convert {
         input: PathBuf,
         output: PathBuf,

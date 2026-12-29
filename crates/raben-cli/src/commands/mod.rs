@@ -382,10 +382,18 @@ pub fn run_convert(
         let res = csv_to_xlsx(&resolved_in, &resolved_out, workspace)?;
         print_json(&res);
         Ok(())
+    } else if in_lower.ends_with(".docx") && out_lower.ends_with(".md") {
+        let res = raben_core::compat_io::docx_to_markdown(&resolved_in, &resolved_out)?;
+        print_json(&res);
+        Ok(())
+    } else if in_lower.ends_with(".md") && out_lower.ends_with(".docx") {
+        let res = raben_core::compat_io::markdown_to_docx(&resolved_in, &resolved_out)?;
+        print_json(&res);
+        Ok(())
     } else {
         Err(RabenError::new(
             ErrorCode::ERR_FILE_NOT_FOUND,
-            "convert supports .xlsx <-> .csv (and .workbook.json -> .xlsx)",
+            "convert supports .xlsx <-> .csv (.workbook.json -> .xlsx) and .docx <-> .md",
         ))
     }
 }

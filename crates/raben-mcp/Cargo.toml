@@ -12,8 +12,8 @@ categories.workspace = true
 exclude = ["../../assets/branding/**"]
 
 [dependencies]
-raben-core = { version = "0.1.0", path = "../raben-core" }
-raben-ipc = { version = "0.1.0", path = "../raben-ipc" }
+raben-core = { version = "0.1.1", path = "../raben-core" }
+raben-ipc = { version = "0.1.1", path = "../raben-ipc" }
 serde.workspace = true
 serde_json.workspace = true
 

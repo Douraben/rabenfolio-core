@@ -28,7 +28,7 @@ fn make_server(policy: WritePolicy, trust_auto: bool) -> (tempfile::TempDir, Mcp
 }
 
 #[test]
-fn exposes_16_tools_2_static_resources_3_templates_and_omits_writes_in_readonly() {
+fn exposes_17_tools_2_static_resources_3_templates_and_omits_writes_in_readonly() {
     let (_d1, mut srv) = make_server(WritePolicy::Review, false);
     let init = srv
         .handle_json_rpc(json!({
@@ -46,7 +46,54 @@ fn exposes_16_tools_2_static_resources_3_templates_and_omits_writes_in_readonly(
     let tools = srv
         .handle_json_rpc(json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/list" }))
         .unwrap();
-    assert_eq!(tools["result"]["tools"].as_array().unwrap().len(), 16);
+    assert_eq!(tools["result"]["tools"].as_array().unwrap().len(), 17);
+
+    // Verify 17th read-only tool `deck_render_preview` renders SVG via typst-svg for .md and sanitized SVG for .html.
+    std::fs::write(
+        _d1.path().join("report.md"),
+        "# Q4 Summary\n\nRevenue 142,800.\n",
+    )
+    .unwrap();
+    std::fs::write(
+        _d1.path().join("deck.html"),
+        "<section data-raben-layout=\"cover\"><h1>Board Deck</h1><script>alert(1)</script></section>",
+    )
+    .unwrap();
+    let preview = srv
+        .handle_json_rpc(json!({
+            "jsonrpc": "2.0",
+            "id": 21,
+            "method": "tools/call",
+            "params": {
+                "name": "deck_render_preview",
+                "arguments": { "path": "report.md", "page_index": 0 }
+            }
+        }))
+        .unwrap();
+    let preview_text = preview["result"]["content"][0]["text"].as_str().unwrap();
+    let preview_json: serde_json::Value = serde_json::from_str(preview_text).unwrap();
+    assert_eq!(preview_json["ok"], true);
+    assert_eq!(preview_json["renderer"], "typst-svg");
+    assert!(preview_json["svg"].as_str().unwrap().contains("<svg"));
+
+    let deck_preview = srv
+        .handle_json_rpc(json!({
+            "jsonrpc": "2.0",
+            "id": 22,
+            "method": "tools/call",
+            "params": {
+                "name": "deck_render_preview",
+                "arguments": { "path": "deck.html", "page_index": 0 }
+            }
+        }))
+        .unwrap();
+    let deck_text = deck_preview["result"]["content"][0]["text"]
+        .as_str()
+        .unwrap();
+    let deck_json: serde_json::Value = serde_json::from_str(deck_text).unwrap();
+    assert_eq!(deck_json["ok"], true);
+    assert_eq!(deck_json["renderer"], "deck-sanitized-svg");
+    assert!(!deck_json["svg"].as_str().unwrap().contains("<script"));
 
     let res_list = srv
         .handle_json_rpc(json!({ "jsonrpc": "2.0", "id": 3, "method": "resources/list" }))
@@ -69,7 +116,7 @@ fn exposes_16_tools_2_static_resources_3_templates_and_omits_writes_in_readonly(
         .handle_json_rpc(json!({ "jsonrpc": "2.0", "id": 5, "method": "tools/list" }))
         .unwrap();
     let arr = ro_tools["result"]["tools"].as_array().unwrap();
-    assert_eq!(arr.len(), 9);
+    assert_eq!(arr.len(), 10);
     assert!(arr.iter().all(|t| t["annotations"]["readOnlyHint"] == true));
 }
 

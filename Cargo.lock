@@ -3654,7 +3654,7 @@ checksum = "985ede7b27e96936c369ba18787c9178af0ef38d130792fc88e936242a7071c4"
 
 [[package]]
 name = "raben-cli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "clap",
  "raben-core",
@@ -3668,7 +3668,7 @@ dependencies = [
 
 [[package]]
 name = "raben-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "blake3",
  "calamine",
@@ -3683,6 +3683,7 @@ dependencies = [
  "polars-ops",
  "polars-sql",
  "proptest",
+ "quick-xml 0.42.0",
  "regex",
  "rust_xlsxwriter",
  "serde",
@@ -3696,14 +3697,16 @@ dependencies = [
  "typst-assets",
  "typst-layout",
  "typst-pdf",
+ "typst-svg",
  "unicode-normalization",
  "walkdir",
+ "zip",
  "zstd",
 ]
 
 [[package]]
 name = "raben-ipc"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "getrandom 0.4.4",
  "libc",
@@ -3716,7 +3719,7 @@ dependencies = [
 
 [[package]]
 name = "raben-mcp"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "raben-core",
  "raben-ipc",

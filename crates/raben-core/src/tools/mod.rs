@@ -289,6 +289,19 @@ impl ToolRegistry {
                 }),
             ),
             ToolSpec::readonly(
+                "deck_render_preview",
+                "Render a read-only SVG page/slide preview for Doc (.md), Sheet (.csv), or Deck (.html) via typst-svg or sanitized deck SVG.",
+                json!({
+                    "type": "object",
+                    "properties": {
+                        "path": { "type": "string" },
+                        "page_index": { "type": "integer", "minimum": 0, "default": 0 },
+                        "theme": { "type": "string", "default": "lapis-sand" }
+                    },
+                    "required": ["path"]
+                }),
+            ),
+            ToolSpec::readonly(
                 "changeset_get_status",
                 "Return ChangeSet status, rev, conflicts, invalidated blobs, and operation summaries.",
                 json!({
