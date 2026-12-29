@@ -226,10 +226,14 @@ impl Visitor for SandboxVisitor<'_> {
                 return ControlFlow::Break(
                     RabenError::new(
                         ErrorCode::ERR_SQL_FORBIDDEN_CONSTRUCT,
-                        format!("unregistered table alias: {table_name}"),
+                        format!(
+                            "unregistered table alias: {table_name} (allowed: {})",
+                            self.allowed_tables.join(", ")
+                        ),
                     )
                     .with_detail("node", "UnregisteredTable")
-                    .with_detail("table", table_name),
+                    .with_detail("table", table_name)
+                    .with_detail("allowed_tables", self.allowed_tables.clone()),
                 );
             }
         }

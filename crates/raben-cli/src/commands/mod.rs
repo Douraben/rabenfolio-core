@@ -357,16 +357,29 @@ pub fn run_convert(
     sheet: Option<&str>,
     bom: bool,
 ) -> Result<(), RabenError> {
-    let in_lower = input.to_string_lossy().to_ascii_lowercase();
-    let out_lower = output.to_string_lossy().to_ascii_lowercase();
+    let resolved_in = match workspace {
+        Some(ws) if input.is_relative() => ws.join(input),
+        _ => input.to_path_buf(),
+    };
+    let resolved_out = match workspace {
+        Some(ws) if output.is_relative() => ws.join(output),
+        _ => output.to_path_buf(),
+    };
+    if let Some(parent) = resolved_out.parent()
+        && !parent.as_os_str().is_empty()
+    {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    let in_lower = resolved_in.to_string_lossy().to_ascii_lowercase();
+    let out_lower = resolved_out.to_string_lossy().to_ascii_lowercase();
     if in_lower.ends_with(".xlsx") && out_lower.ends_with(".csv") {
-        let res = xlsx_to_csv_with_formulas(input, output, sheet, bom, workspace)?;
+        let res = xlsx_to_csv_with_formulas(&resolved_in, &resolved_out, sheet, bom, workspace)?;
         print_json(&res);
         Ok(())
     } else if (in_lower.ends_with(".csv") || in_lower.ends_with(".workbook.json"))
         && out_lower.ends_with(".xlsx")
     {
-        let res = csv_to_xlsx(input, output, workspace)?;
+        let res = csv_to_xlsx(&resolved_in, &resolved_out, workspace)?;
         print_json(&res);
         Ok(())
     } else {

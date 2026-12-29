@@ -43,14 +43,14 @@ enum Commands {
     },
     /// Markdown outline, bounded section read, and section patch.
     Md {
-        #[arg(long, default_value = ".")]
+        #[arg(long, global = true, default_value = ".")]
         workspace: PathBuf,
         #[command(subcommand)]
         action: MdAction,
     },
     /// CSV schema profiling and sandboxed read-only SQL queries.
     Csv {
-        #[arg(long, default_value = ".")]
+        #[arg(long, global = true, default_value = ".")]
         workspace: PathBuf,
         #[command(subcommand)]
         action: CsvAction,
@@ -77,35 +77,35 @@ enum Commands {
     },
     /// Inspect semantic HTML DOM tree and data-raben-block IDs.
     Html {
-        #[arg(long, default_value = ".")]
+        #[arg(long, global = true, default_value = ".")]
         workspace: PathBuf,
         #[command(subcommand)]
         action: HtmlAction,
     },
     /// Build offline single-file HTML from Markdown.
     Deck {
-        #[arg(long, default_value = ".")]
+        #[arg(long, global = true, default_value = ".")]
         workspace: PathBuf,
         #[command(subcommand)]
         action: DeckAction,
     },
     /// List, inspect (security diff view), accept, reject, rebase, or split ChangeSets.
     Changeset {
-        #[arg(long, default_value = ".")]
+        #[arg(long, global = true, default_value = ".")]
         workspace: PathBuf,
         #[command(subcommand)]
         action: ChangesetAction,
     },
     /// List or atomically restore local content-addressed snapshots.
     Snapshot {
-        #[arg(long, default_value = ".")]
+        #[arg(long, global = true, default_value = ".")]
         workspace: PathBuf,
         #[command(subcommand)]
         action: SnapshotAction,
     },
     /// Export portable sidecar or check/relink orphaned metadata.
     Meta {
-        #[arg(long, default_value = ".")]
+        #[arg(long, global = true, default_value = ".")]
         workspace: PathBuf,
         #[command(subcommand)]
         action: MetaAction,
@@ -175,8 +175,10 @@ enum CsvAction {
         #[arg(long, default_value_t = 5)]
         sample_rows: usize,
     },
+    /// Run a sandboxed read-only SQL query against a CSV file (default table alias: `self`).
     Query {
         path: String,
+        /// Read-only SQL SELECT statement using table alias `self` (e.g. `SELECT * FROM self LIMIT 10`).
         #[arg(long)]
         sql: String,
         #[arg(long, default_value_t = 100)]
