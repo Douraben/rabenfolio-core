@@ -14,7 +14,7 @@ fn cli_schema_matches_tool_registry_ssot() {
     let json: Value = serde_json::from_slice(&out.stdout).unwrap();
     let expected = ToolRegistry::builtin().export_cli_schema(None);
     assert_eq!(json, expected);
-    assert_eq!(json["tools"].as_array().unwrap().len(), 16);
+    assert_eq!(json["tools"].as_array().unwrap().len(), 17);
     assert_eq!(json["error_codes"].as_array().unwrap().len(), 27);
     assert_eq!(json["warning_codes"].as_array().unwrap().len(), 7);
 }
