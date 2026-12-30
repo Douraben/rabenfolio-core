@@ -47,7 +47,7 @@ fn build_grid_from_json(json_str: &str) -> Result<GridWithFormulas, String> {
 #[test]
 fn excel_21_function_corpus_passes_100_percent() {
     let corpus_path =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../spikes/fixtures/formula-corpus.csv");
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/formula-corpus.csv");
     assert!(corpus_path.exists(), "missing formula-corpus.csv");
 
     let mut rdr = csv::Reader::from_path(&corpus_path).unwrap();
