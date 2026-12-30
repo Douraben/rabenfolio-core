@@ -150,10 +150,13 @@ pub fn run_http(server: &mut McpServer, cfg: &HttpBindConfig) -> Result<(), Rabe
         }
 
         let resp_body = match serde_json::from_slice::<Value>(&body) {
-            Ok(req) => server
-                .handle_json_rpc(req)
-                .map(|v| serde_json::to_string(&v).unwrap_or_default())
-                .unwrap_or_else(|| "{}".to_string()),
+            Ok(req) => {
+                let resp = server.handle_json_rpc(req);
+                // Drain queued progress notifications so HTTP sessions never accumulate them.
+                let _ = server.drain_notifications();
+                resp.map(|v| serde_json::to_string(&v).unwrap_or_default())
+                    .unwrap_or_else(|| "{}".to_string())
+            }
             Err(_) => "{}".to_string(),
         };
         let _ = write!(

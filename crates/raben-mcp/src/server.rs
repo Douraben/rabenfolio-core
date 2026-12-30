@@ -20,7 +20,16 @@ pub struct McpServer {
     pub supports_elicitation: bool,
     pub subscribed_resources: Vec<String>,
     pub cancelled_ids: HashSet<String>,
+    pub pending_notifications: Vec<Value>,
     pub actor: String,
+}
+
+fn normalize_request_id(val: &Value) -> Option<String> {
+    match val {
+        Value::String(s) if !s.is_empty() => Some(s.clone()),
+        Value::Number(n) => Some(n.to_string()),
+        _ => None,
+    }
 }
 
 impl McpServer {
@@ -36,8 +45,49 @@ impl McpServer {
             supports_elicitation: false,
             subscribed_resources: Vec::new(),
             cancelled_ids: HashSet::new(),
+            pending_notifications: Vec::new(),
             actor: "mcp-agent".to_string(),
         }
+    }
+
+    /// Drains queued outbound JSON-RPC notifications (e.g. `notifications/progress`).
+    pub fn drain_notifications(&mut self) -> Vec<Value> {
+        std::mem::take(&mut self.pending_notifications)
+    }
+
+    /// Returns true if the given JSON-RPC request id was cancelled.
+    pub fn is_cancelled(&self, id: &Value) -> bool {
+        normalize_request_id(id)
+            .map(|k| self.cancelled_ids.contains(&k))
+            .unwrap_or(false)
+    }
+
+    /// Queues an MCP `notifications/progress` message for the given progress token.
+    pub fn emit_progress(
+        &mut self,
+        token: &Value,
+        progress: u64,
+        total: Option<u64>,
+        message: Option<&str>,
+    ) {
+        if token.is_null() {
+            return;
+        }
+        let mut params = json!({
+            "progressToken": token,
+            "progress": progress,
+        });
+        if let Some(t) = total {
+            params["total"] = json!(t);
+        }
+        if let Some(m) = message {
+            params["message"] = json!(m);
+        }
+        self.pending_notifications.push(json!({
+            "jsonrpc": "2.0",
+            "method": "notifications/progress",
+            "params": params,
+        }));
     }
 
     /// Dispatch a single JSON-RPC 2.0 message. Returns `None` for notifications.
@@ -48,8 +98,8 @@ impl McpServer {
 
         // Notifications carry no `id` and never emit a response.
         if method == "notifications/cancelled" {
-            if let Some(req_id) = params.get("requestId").and_then(Value::as_str) {
-                self.cancelled_ids.insert(req_id.to_string());
+            if let Some(req_id) = params.get("requestId").and_then(normalize_request_id) {
+                self.cancelled_ids.insert(req_id);
             }
             return None;
         }
@@ -57,6 +107,32 @@ impl McpServer {
             return None;
         }
         let id = id.unwrap_or(Value::Null);
+
+        let progress_token = params
+            .get("_meta")
+            .and_then(|m| m.get("progressToken"))
+            .filter(|v| !v.is_null())
+            .cloned();
+
+        // Honor pre-queued `notifications/cancelled` before executing tool/resource calls.
+        if matches!(method, "tools/call" | "resources/read")
+            && let Some(id_key) = normalize_request_id(&id)
+            && self.cancelled_ids.remove(&id_key)
+        {
+            return Some(json!({
+                "jsonrpc": "2.0",
+                "id": id,
+                "error": {
+                    "code": -32800,
+                    "message": "Request cancelled",
+                    "data": { "code": "ERR_REQUEST_CANCELLED" }
+                }
+            }));
+        }
+
+        if let Some(token) = &progress_token {
+            self.emit_progress(token, 0, Some(100), Some("started"));
+        }
 
         let result = match method {
             "initialize" => self.handle_initialize(&params),
@@ -82,6 +158,10 @@ impl McpServer {
             }
             other => Err((-32601, format!("Method not found: {other}"), None)),
         };
+
+        if let Some(token) = &progress_token {
+            self.emit_progress(token, 100, Some(100), Some("completed"));
+        }
 
         Some(match result {
             Ok(res) => json!({

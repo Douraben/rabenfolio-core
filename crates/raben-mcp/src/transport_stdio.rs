@@ -20,11 +20,16 @@ pub fn run_stdio_loop<R: BufRead, W: Write>(
         let Ok(req) = serde_json::from_str::<Value>(trimmed) else {
             continue;
         };
-        if let Some(resp) = server.handle_json_rpc(req) {
+        let resp = server.handle_json_rpc(req);
+        for note in server.drain_notifications() {
+            let encoded = serde_json::to_string(&note).unwrap_or_default();
+            writeln!(writer, "{encoded}")?;
+        }
+        if let Some(resp) = resp {
             let encoded = serde_json::to_string(&resp).unwrap_or_default();
             writeln!(writer, "{encoded}")?;
-            writer.flush()?;
         }
+        writer.flush()?;
     }
     Ok(())
 }
