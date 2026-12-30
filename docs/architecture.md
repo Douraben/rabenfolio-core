@@ -68,7 +68,7 @@ RabenFolio 的本质是一个 **Headless Rust 办公内核（`raben-core`）**�
 
 ### 4.1 Open-Core 仓库拓扑策略（私有 Monorepo 双 Cargo Workspace + CI 自动单向开源镜像 · 方案 1）
 - **研发单一事实源 + 双 Workspace 隔离（全周期保持）**：内核 `crates/` 与商业桌面端 `apps/desktop/` 始终留在同一个私有 Monorepo（`Douraben/RabenFolio`）中开发联调，同时从第一天起将**根 `Cargo.toml` & `Cargo.lock` 严格限定为纯开源 `crates/*`**（各开源 crate 显式配置 `exclude = ["../../assets/branding/**"]` 以禁止商标资产随 `crates.io` 源码包分发），闭源桌面端 `apps/desktop/src-tauri/` 设为**独立 Cargo `[workspace]`**（以相对路径引用 `../../crates/raben-core` 并维护自己的 `Cargo.lock`），既保证双人团队单 PR 原子联调，又确保公开镜像零闭源依赖泄露且可直接通过 `cargo check --locked`。
-- **Phase 1 起自动化公开镜像与方案 1 商标只读展示边界（契约 04 §1.1）**：不在第 8 周手工硬拆双仓，而是在每次 `main` 合入或打版本 Tag 时，由 CI（`git-filter-repo` / Copybara 路径白名单）自动将根 `Cargo.toml`/`Cargo.lock`、`LICENSE-MIT`、`LICENSE-APACHE`、`NOTICE`、`crates/raben-*`、`assets/themes/`、只读品牌展示目录 `assets/branding/`、开源契约文档与校验脚本**单向镜像推送**至公开开源仓库（`Copyright (c) 2026 Raben (Douraben)`，开源代码部分 `MIT OR Apache-2.0` 双许可），既确保公开仓 `README.md` 顶栏徽标与全部文档链接 `check_doc_links.py` 100% 绿灯，又由 CI 守门任务断言镜像内零 `apps/desktop` 闭源路径且可独立 `cargo check --locked`；`NOTICE`、`LICENSE-MIT` 与 `assets/branding/README.md` 明确声明 `RabenFolio` 名称与 `assets/branding/` 曜石折纸渡鸦标识保留 100% 品牌与商标著作权（不适用开源授权、禁止商业套壳重分发）。
+- **Phase 1 起自动化公开镜像与方案 1 商标只读展示边界（契约 04 §1.1）**：不在第 8 周手工硬拆双仓，而是在每次 `main` 合入或打版本 Tag 时，由 CI（`git-filter-repo` / Copybara 路径白名单）自动将根 `Cargo.toml`/`Cargo.lock`、`LICENSE-MIT`、`LICENSE-APACHE`、`NOTICE`、`crates/raben-*`、`assets/themes/`、只读品牌展示目录 `assets/branding/`、开源契约文档与校验脚本**单向镜像推送**至公开开源仓库（`Copyright (c) 2026 Raben (Douraben)`，开源代码部分 `MIT OR Apache-2.0` 双许可），既确保公开仓 `README.md` 顶栏徽标与全部文档链接 `check_doc_links.py` 100% 绿灯，又由 CI 守门任务断言镜像内零 `apps/desktop` 闭源路径且可独立 `cargo check --locked`；`NOTICE`、`LICENSE-MIT` 与 `assets/branding/README.md` 明确声明 `RabenFolio` 名称与 `assets/branding/` **Live Sage Suite** 标识保留 100% 品牌与商标著作权（不适用开源授权、禁止商业套壳重分发）。
 - **架构解耦强制要求**：`raben-core` 内部**严禁包含任何商业授权检查或水印逻辑**；通过定义清晰的 Trait 扩展点（`ThemeProvider`、`DeliveryHook`、`BrandProvider`），允许 `apps/desktop` 注入闭源 Pro 主题包、批量交付流水线与 Brand Kit 品牌档案（[ADR-0011](./adr.md#adr-0011)）。
 
 ### 4.2 Monorepo 目录结构
@@ -416,7 +416,7 @@ raben changeset list | show <id> | accept <id> | reject <id>
 raben snapshot list [path] | restore <snapshot_id> [--cascade-recalc]
 ```
 
-### 8.2 MCP Server 精简工具集（16 个语义级 Tools + 2 个 Resources + 3 个动态 Resource Templates）
+### 8.2 MCP Server 精简工具集（17 个语义级 Tools + 2 个 Resources + 3 个动态 Resource Templates）
 
 | 分类 | Tool 名称 | 写权限 | 核心职责与省 Token 设计 |
 |---|---|---|---|
@@ -431,9 +431,10 @@ raben snapshot list [path] | restore <snapshot_id> [--cascade-recalc]
 | | `csv_query_sql` | 只读 | 只读 Polars SQL 查询（AST 白名单 + `$param` 类型化标量绑定 + 无条件 `CROSS JOIN` 防 OOM），强制返回行数上限与截断提示（支持 `changeset_id`） |
 | | `csv_propose_transform` | 写入* | 提交筛选/清洗/派生列/聚合或单元格公式（支持 Sidecar `cell_formulas`/派生列、可选 `recalculate_volatile` 与同事务跨表级联重算 `csv_cascade_recalc`，支持 `changeset_id`） |
 | | `office_convert` | 写入* | Phase 1：`.xlsx → .csv`；Phase 1.5：含公式往返与外链/DDE 公式隔离；Phase 2.1+：纯 Rust `.docx ↔ .md`（支持 `changeset_id`） |
-| **Deck / HTML (3)** | `html_inspect_dom` | 只读 | 返回简化语义 DOM 树，突出 `data-raben-block` 节点与摘要（支持 `changeset_id`） |
+| **Deck / HTML (4)** | `html_inspect_dom` | 只读 | 返回简化语义 DOM 树，突出 `data-raben-block` 节点与摘要（支持 `changeset_id`） |
 | | `html_propose_patch` | 写入* | 按 `data-raben-block` 或 CSS Selector 局部更新 HTML（支持 `changeset_id`） |
 | | `deck_build_and_export` | 写入* | 编译 `MD + CSV` 生成离线 `.html` 报告/Slides（支持 `params` / `reproducible`，注入 `data-raben-cite` 数字血缘与 SVG `<title>/<desc>`）或经沙箱导出 `.pdf`（支持 `changeset_id`） |
+| | `deck_render_preview` | 只读 | 渲染 Doc/Sheet（纯 Rust `typst-svg`）或 Deck（零脚本清洗 SVG）单页预览，供多模态 Agent 提交前自检版面溢出（已实装，只读工具 `9 → 10`） |
 | **审阅 (2)** | `changeset_get_status` | 只读 | 查询 ChangeSet 当前状态（`pending` / `accepted` / `rejected` / `stale` / `expired` / `superseded`）、`rev`、失效产物及全部 op 摘要 |
 | | `changeset_discard` | 写入* | Agent 撤回自己创建的 `pending` ChangeSet（`actor` 校验防误操作，非安全边界）；Accept 永远只属于人类 |
 
@@ -486,11 +487,11 @@ raben snapshot list [path] | restore <snapshot_id> [--cascade-recalc]
 
 > **可访问性门禁（[ADR-0009](./adr.md#adr-0009)）**：`--rf-accent` / `--rf-fmt-*` / `--rf-chart-*` 仅用于填充、圆点、图标或图形，**严禁用于正文文字 `color`（含动态 JS `var(${...})` 插值）、SVG `<text fill>` 或活跃无底色控件边框**；强调色文字使用 `--rf-accent-text`（在三种表面及 `--rf-accent-soft` 胶囊底上均 ≥ 4.5:1），选中胶囊内主/次文字在 `--rf-accent-soft` 上均 ≥ 4.5:1，涨跌语义色 `--rf-diff-add-fg` / `--rf-diff-del-fg` 在三种表面上均 ≥ 4.5:1，活跃无底色控件边框使用 `--rf-accent-text`（或搭配 `--rf-accent-soft` 底色），填充上的文字使用 `--rf-on-accent`；打印纸面 `--rf-paper-*` 纳入 SSOT 并校验 `≥ 4.5:1`，暗色主题在 `Page A4` / `Ink-Saver` / Typst PDF 浅色纸面输出时将图表与语义涨跌表格自动重映射至 `lapis-sand`（图形 `≥ 3.0:1`、文本 `≥ 4.5:1`）；控件边界使用 `--rf-border-control`（≥ 3:1）；6 色图表序列两两 CIE76 ΔE ≥ 10，红 / 绿色弱模拟下 ≥ 8。`scripts/build_tokens.py` 从 `tokens.json` 生成 CSS（同时输出 `:root[data-theme]` 与 `[data-rf-theme]`）/ Typst 并同步原型 HTML 中的主题块，`scripts/check_contrast.py` 在 CI 中强制校验（每套主题 **64 项**共 512 项 + 原型动态/静态非文本色、`<12px` 字号与 WAI-ARIA `tablist/tab`/`dialog` 静态扫描）。
 
-### 9.3 官方品牌标识（已定稿 · 商标保留）
-官方主标锁定为 **曜石折纸渡鸦 · 黑曜晶体棱光**（三片阶梯折纸羽翼隐喻 `Doc / Sheet / Deck`，折缝透出克制的紫 → 靛 → 冰蓝棱光），受品牌与商标版权保护（详见根 [`NOTICE`](../NOTICE) 与 [`assets/branding/README.md`](../assets/branding/README.md)）：
+### 9.3 官方品牌标识（已更新为 Live Sage Suite · 商标保留）
+官方主标锁定为 **05 · Live Sage Suite**（`#1C221D` + `#7CA082` + `#4F7559` · Unified Suite：浅暖白 Mac 原生圆角底板托起深森炭文件夹口袋，内含米白 Doc 折角页、鼠尾草绿 Sheet 网格与松针绿 Deck 幻灯片，右上角配 AI 四角星），受品牌与商标版权保护（详见根 [`NOTICE`](../NOTICE) 与 [`assets/branding/README.md`](../assets/branding/README.md)）：
 
-- **母版与桌面图标**：`assets/branding/master/rabenfolio-obsidian-crystal-master.jpg`、`assets/branding/icons/`（透明圆角 PNG 16–1024px，其中 `16px / 32px` 采用像素对齐简化三折面高对比度专绘版；macOS HIG `.icns`；Windows `.ico`）
-- **矢量徽标与全转曲字标（全局 `<defs>` ID 命名空间隔离）**：`assets/branding/svg/`（`logo-mark.svg` 带底板全彩矢量 `rfMark-*`、`logo-glyph.svg` 无底板透明全彩渡鸦 `rfGlyph-*`、`logo-mono.svg` 单色剪影、`wordmark-dark.svg` `wmDark*` / `wordmark-light.svg` `wmLight*` 闭合 `<path>` 全转曲横版字标，零本地字体依赖、同页 React 内联零 ID 冲突，由 `scripts/check_doc_links.py` CI 强制守护）
+- **母版与桌面图标**：`assets/branding/master/rabenfolio-live-sage-suite-master.png`（旧版 `rabenfolio-obsidian-crystal-master.jpg` 保留归档）、`assets/branding/icons/`（透明圆角 PNG 16–1024px；macOS HIG `icon-macos-1024.png` 与 `.icns`；Windows 6 分辨率 `.ico`）
+- **矢量徽标与全转曲字标（全局 `<defs>` ID 命名空间隔离）**：`assets/branding/svg/`（`logo-mark.svg` 带底板全彩矢量 `rfMark-*`、`logo-glyph.svg` 无底板透明全彩徽标 `rfGlyph-*`、`logo-mono.svg` `currentColor` 单色剪影、`wordmark-dark.svg` `wmDark*` / `wordmark-light.svg` `wmLight*` 闭合 `<path>` 全转曲横版字标，零本地字体依赖、同页 React 内联零 ID 冲突，由 `scripts/check_doc_links.py` CI 强制守护）
 
 
 > **品牌与主题色彩的关系**：Logo 的紫 → 靛 → 冰蓝棱光是**品牌标识色**，只出现在 Logo、启动画面与营销物料中；8 套主题色是**界面功能色**。两者不互相取色：界面中不使用棱光渐变，Logo 也不随主题变色（单色场景统一使用 `logo-mono.svg` + `currentColor`）。默认暗色主题 `black-thangka` 的鎏金强调色与 Logo 冷色棱光形成冷暖补色关系，作为官方组合。
@@ -672,4 +673,4 @@ Start Center（含一键 MCP 宿主注册）、Doc（类 Word，含 `data-raben-
 ### 13.6 Phase 0 出口评审清单（第 2 周末）
 - [x] 提交 `s1-report.md` ~ `s4-report.md` 四份量化测量报告（保存在内部主仓 `spikes/` 目录）；
 - [x] 轨道 A 定稿：将 [ADR-0003](./adr.md#adr-0003) / [ADR-0005](./adr.md#adr-0005) 由 `Proposed 🧪` 更新为 `Accepted` 并移除对应 `🧪` 标记（Phase 1 无头引擎准入 **GO**）；
-- [ ] 轨道 B 签收：完成 Windows 11 `WebView2` / Ubuntu 24.04 `WebKitGTK` 10 s 滚动帧率与三平台页数一致对照、VoiceOver/NVDA 读屏、藏文 IME 截图及 1–2 位藏文母语用户 `Jomolhari` vs `Noto Serif Tibetan` 样张签收后，将 [ADR-0004](./adr.md#adr-0004) / [ADR-0008](./adr.md#adr-0008) 转为 `Accepted` 并移除剩余 `🧪` 标记。
+- [x] 轨道 B 签收：已完成 Windows 11 `WebView2` / Ubuntu 24.04 `WebKitGTK 4.1`（`RF_TILE_V2` 复测 `59.96 FPS / p95 = 23 ms`）10 s 滚动帧率与三平台 PDF 页数一致对照、VoiceOver/NVDA 读屏、macOS/Linux 藏文 IME 截图及 `Jomolhari-Regular.ttf` 样张签收，`ADR-0001`–`ADR-0013` 已全部转为 **`Accepted`**。
