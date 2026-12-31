@@ -6,6 +6,7 @@
 - **设计决策**：关键技术决策以 [ADR](./adr.md) 管理；标 🧪 的条款为 Proposed，待 [Phase 0 Spike](#phase-0-spike) 量化验证后转为 Accepted
 - **文档状态**：Accepted（标 🧪 的条款为 Proposed）
 - **产品定位**：AI Agent 时代的本地文档/数据审阅与交付工作台 + 开源 Office MCP 引擎
+- **产品宗旨**：**小巧、实用、安全、高效**（Compact · Practical · Secure · Efficient）
 - **商业路线**：全球化独立产品（Open-Core 开源内核获客 + 桌面端 Pro 买断/订阅 + Publish 云发布与商业授权）
 - **主题 Token SSOT**：[`assets/themes/tokens.json`](../assets/themes/tokens.json)
 - **架构决策记录**：[ADR 索引](./adr.md) · **Phase 0 Spike 计划**：[spike plan](#phase-0-spike)

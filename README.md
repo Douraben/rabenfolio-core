@@ -5,7 +5,7 @@
 <h1 align="center">RabenFolio Core</h1>
 
 <p align="center">
-  <strong>Open-source, local-first Rust office engine (CLI &amp; MCP server) for Markdown, CSV, and HTML.</strong>
+  <strong>Compact · Practical · Secure · Efficient — Open-source, local-first Rust office engine (CLI &amp; MCP server) for Markdown, CSV, and HTML.</strong>
 </p>
 
 <p align="center">
@@ -25,9 +25,9 @@
 | Pillar | Format | Capabilities |
 |---|---|---|
 | **Doc** | `.md` + YAML Frontmatter | Structured Markdown parsing/patching, offline math, Mermaid/SVG embedding, and section-level diffs. |
-| **Sheet** | `.csv` / `.tsv` + sidecar | Polars-backed profiling & read-only SQL queries, Excel-compatible A1 formula DAG (21 functions, cross-CSV cascade, clean evaluated CSV on disk), and `.xlsx ↔ .csv` round-trip. |
+| **Sheet** | `.csv` / `.tsv` + sidecar | Polars-backed profiling & read-only SQL queries, Excel-compatible A1 formula DAG (47 functions, cross-CSV cascade, clean evaluated CSV on disk), and `.xlsx ↔ .csv` round-trip. |
 | **Deck** | `.html` / PDF | Offline HTML bundles, embedded Typst PDF export (including bundled OFL Tibetan font support), `data-raben-cite` source lineage, and deterministic builds via `--reproducible`. |
-| **CLI & MCP** | `raben` / `raben mcp` | 16 MCP tools, 2 static resources, 3 RFC 6570 resource templates, and `raben --schema` introspection from one shared registry. |
+| **CLI & MCP** | `raben` / `raben mcp` | 17 MCP tools, 2 static resources, 3 RFC 6570 resource templates, and `raben --schema` introspection from one shared registry. |
 
 ## Quickstart
 
